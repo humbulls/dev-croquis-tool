@@ -71,8 +71,13 @@ async function authOrThrow(response: Response): Promise<void> {
   const body = (await response.json().catch(() => null)) as {
     code?: string;
     message?: string;
+    detail?: string;
   } | null;
-  throw new AuthError(body?.code ?? 'AUTH_ERROR', body?.message ?? response.statusText);
+  // Better Auth answers with `message`, Croquis itself (rate limits) with problem+json `detail`.
+  throw new AuthError(
+    body?.code ?? 'AUTH_ERROR',
+    body?.message ?? body?.detail ?? response.statusText,
+  );
 }
 
 export async function signIn(email: string, password: string): Promise<void> {

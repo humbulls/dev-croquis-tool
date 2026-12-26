@@ -13,18 +13,28 @@ function nextPath(query: Record<string, string>): string {
 }
 
 /** GitHub / Google buttons when the instance has them configured. */
-function SocialButtons({ next }: { next: string }) {
+function SocialButtons({
+  next,
+  onError,
+}: {
+  next: string;
+  onError: (message: string | null) => void;
+}) {
   const providers = instance.value?.social_providers ?? [];
   if (providers.length === 0) return null;
+  const start = async (provider: (typeof providers)[number]) => {
+    onError(null);
+    try {
+      await signInSocial(provider, `${location.origin}${next}`);
+    } catch (err) {
+      onError((err instanceof AuthError && err.message) || t('common.unknownError'));
+    }
+  };
   return (
     <>
       <p class="c-divider-text">{t('auth.or')}</p>
       {providers.map((provider) => (
-        <Button
-          key={provider}
-          block
-          onClick={() => signInSocial(provider, `${location.origin}${next}`)}
-        >
+        <Button key={provider} block onClick={() => start(provider)}>
           {t(provider === 'github' ? 'auth.github' : 'auth.google')}
         </Button>
       ))}
@@ -78,7 +88,7 @@ export function SignInPage() {
       <Button type="submit" variant="primary" size="lg" block loading={busy}>
         {t('auth.signIn')}
       </Button>
-      <SocialButtons next={nextPath(query)} />
+      <SocialButtons next={nextPath(query)} onError={setError} />
       <p class="u-muted u-text-sm">
         {instance.value?.signup_mode === 'open' ? (
           <>
