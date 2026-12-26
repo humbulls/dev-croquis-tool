@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Croquis domain contract: Zod schemas, types, constants, URL→page matching and the Markdown export.",
+  "description": "Croquis domain contract: Zod schemas, types, constants, URL\u2192page matching and the Markdown export.",
   "license": "MIT",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -32,5 +32,12 @@
   "devDependencies": {
     "vitest": "^4.1.11"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/humbulls/croquis.git",
+    "directory": "packages/shared"
+  },
+  "homepage": "https://github.com/humbulls/croquis#readme",
+  "bugs": "https://github.com/humbulls/croquis/issues"
 }

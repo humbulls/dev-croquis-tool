@@ -20,5 +20,12 @@
     "esbuild": "^0.28.0",
     "jsdom": "^26.0.0",
     "vitest": "^4.1.11"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/humbulls/croquis.git",
+    "directory": "packages/widget"
+  },
+  "homepage": "https://github.com/humbulls/croquis#readme",
+  "bugs": "https://github.com/humbulls/croquis/issues"
 }

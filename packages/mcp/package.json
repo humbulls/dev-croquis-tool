@@ -9,7 +9,8 @@
     "croquis-mcp": "./dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
@@ -45,5 +46,12 @@
     "website-feedback",
     "design-review",
     "croquis"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/humbulls/croquis.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/humbulls/croquis#readme",
+  "bugs": "https://github.com/humbulls/croquis/issues"
 }

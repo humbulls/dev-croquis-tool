@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Croquis design tokens (W3C DTCG) and the generator that emits CSS custom properties + typed TS references.",
-  "license": "AGPL-3.0-or-later",
+  "license": "MIT",
   "main": "./dist/tokens.js",
   "types": "./dist/tokens.d.ts",
   "exports": {
@@ -17,7 +17,8 @@
   },
   "files": [
     "dist",
-    "src"
+    "src",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsx src/cli.ts",
@@ -28,5 +29,12 @@
     "@types/node": "^22.13.0",
     "tsx": "^4.19.2",
     "vitest": "^4.1.11"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/humbulls/croquis.git",
+    "directory": "packages/tokens"
+  },
+  "homepage": "https://github.com/humbulls/croquis#readme",
+  "bugs": "https://github.com/humbulls/croquis/issues"
 }

@@ -12,7 +12,8 @@ const common = {
   format: 'iife',
   target: 'es2020',
   minify: true,
-  legalComments: 'none',
+  // Keep third-party license headers (Lucide, modern-screenshot) in the shipped files.
+  legalComments: 'eof',
   // Widget styles and generated tokens are inlined as text into the bundle.
   loader: { '.css': 'text' },
   logLevel: 'warning',

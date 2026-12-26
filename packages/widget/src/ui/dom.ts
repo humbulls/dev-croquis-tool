@@ -33,7 +33,8 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** 16px stroke icons (Lucide-style paths, drawn with currentColor). */
+/*! Icon paths from Lucide (https://lucide.dev) — ISC License, Copyright (c) Lucide Contributors */
+/** 16px stroke icons drawn with currentColor. */
 const ICONS = {
   message: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
   pin: 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
