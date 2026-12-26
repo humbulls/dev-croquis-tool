@@ -5,12 +5,15 @@ import { BASE, call, json, OWNER_EMAIL, setupOwner } from './helpers';
 const bindings = env as unknown as { RESEND_API_KEY: string; EMAIL_FROM?: string };
 const UNDELIVERED = 'password reset email could not be delivered';
 
-const requestReset = (email: string) =>
-  call('/api/auth/request-password-reset', {
+const post = (path: string, body: unknown) =>
+  call(`/api/auth/${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: BASE },
-    body: JSON.stringify({ email, redirectTo: `${BASE}/reset-password` }),
+    body: JSON.stringify(body),
   });
+
+const requestReset = (email: string) =>
+  post('request-password-reset', { email, redirectTo: `${BASE}/reset-password` });
 
 beforeAll(async () => {
   await setupOwner();
@@ -19,13 +22,15 @@ beforeAll(async () => {
 describe('requesting a password reset by email', () => {
   /** Resend: `domains` answers the availability check, `emails` takes the mail. */
   const domains = vi.fn<() => Promise<Response>>();
-  const emails = vi.fn<() => Promise<Response>>();
+  const emails = vi.fn<(init: RequestInit) => Promise<Response>>();
   let log: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     bindings.RESEND_API_KEY = 'test-key';
     bindings.EMAIL_FROM = 'croquis@example.com';
-    vi.stubGlobal('fetch', (url: string) => (url.endsWith('/domains') ? domains() : emails()));
+    vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
+      url.endsWith('/domains') ? domains() : emails(init),
+    );
     domains.mockImplementation(async () => Response.json({ data: [] }));
     log = vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -65,8 +70,29 @@ describe('requesting a password reset by email', () => {
     expect(emails).toHaveBeenCalledTimes(1);
   });
 
-  it('does not reveal the account when only the mail itself is refused', async () => {
-    emails.mockImplementation(async () => new Response('{}', { status: 422 }));
+  it('sends a working link when the caller names no page to return to', async () => {
+    emails.mockImplementation(async () => Response.json({ id: '1' }));
+    expect((await post('request-password-reset', { email: OWNER_EMAIL })).status).toBe(200);
+    const mail = JSON.parse(String(emails.mock.calls[0]?.[0].body)) as { text: string };
+    const link = new URL(/^http\S+$/m.exec(mail.text)?.[0] ?? '');
+
+    const opened = await call(`${link.pathname}${link.search}`, { redirect: 'manual' });
+    const page = new URL(opened.headers.get('location') ?? '');
+    expect(`${page.origin}${page.pathname}`).toBe(`${BASE}/reset-password`);
+
+    const newPassword = 'a brand new password';
+    const token = page.searchParams.get('token');
+    expect((await post('reset-password', { token, newPassword })).status).toBe(200);
+    const signIn = await post('sign-in/email', { email: OWNER_EMAIL, password: newPassword });
+    expect(signIn.status).toBe(200);
+  });
+
+  it.each([
+    ['is refused', async () => new Response('{}', { status: 422 })],
+    ['hits an outage', async () => new Response('oops', { status: 500 })],
+    ['cannot be handed over', () => Promise.reject(new TypeError('network'))],
+  ])('does not reveal the account when only the mail itself %s', async (_, reply) => {
+    emails.mockImplementation(reply);
     const known = await requestReset(OWNER_EMAIL);
     await vi.waitFor(() => expect(log).toHaveBeenCalledWith(UNDELIVERED));
     const unknown = await requestReset('nobody@example.com');

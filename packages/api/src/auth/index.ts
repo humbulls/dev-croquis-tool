@@ -28,6 +28,8 @@ export function createAuth(env: Env, requestOrigin: string, options: AuthOptions
   }
   const config = runtimeConfig(env);
 
+  const baseURL = config.publicUrl ?? requestOrigin;
+
   const socialProviders: Parameters<typeof betterAuth>[0]['socialProviders'] = {};
   if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) {
     socialProviders.github = {
@@ -44,7 +46,7 @@ export function createAuth(env: Env, requestOrigin: string, options: AuthOptions
 
   return betterAuth({
     appName: 'Croquis',
-    baseURL: config.publicUrl ?? requestOrigin,
+    baseURL,
     basePath: '/api/auth',
     secret: env.AUTH_SECRET,
     database: env.DB,
@@ -63,7 +65,12 @@ export function createAuth(env: Env, requestOrigin: string, options: AuthOptions
       },
       resetPasswordTokenExpiresIn: 60 * 60,
       revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, url }) => {
+      sendResetPassword: async ({ user, url: link }) => {
+        // `redirectTo` is optional in the API, but a link without it leads nowhere.
+        const target = new URL(link);
+        if (!target.searchParams.get('callbackURL'))
+          target.searchParams.set('callbackURL', `${baseURL}/reset-password`);
+        const url = target.toString();
         if (options.onResetLink) {
           options.onResetLink(url);
           return;
