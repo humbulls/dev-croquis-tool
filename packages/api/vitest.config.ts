@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [
     cloudflareTest({
       main: './src/index.ts',
-      wrangler: { configPath: './wrangler.jsonc' },
+      wrangler: { configPath: '../../wrangler.jsonc' },
       // Workers AI is a remote binding; tests stay offline and mock providers instead.
       remoteBindings: false,
       miniflare: {

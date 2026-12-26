@@ -6,14 +6,14 @@
   "description": "Croquis API \u2014 Cloudflare Workers (Hono) + D1 + R2.",
   "license": "AGPL-3.0-or-later",
   "scripts": {
-    "dev": "wrangler dev --env local",
-    "deploy": "wrangler deploy",
-    "build": "wrangler deploy --dry-run --outdir dist",
+    "dev": "wrangler dev -c ../../wrangler.jsonc --env local",
+    "deploy": "wrangler d1 migrations apply DB -c ../../wrangler.jsonc --remote && wrangler deploy -c ../../wrangler.jsonc",
+    "build": "wrangler deploy -c ../../wrangler.jsonc --dry-run --outdir dist",
     "typecheck": "tsc --noEmit",
     "test": "vitest run && vitest run -c vitest.node.config.ts",
-    "migrate:local": "wrangler d1 migrations apply croquis --local --env local",
-    "migrate:remote": "wrangler d1 migrations apply croquis --remote",
-    "cf-typegen": "wrangler types",
+    "migrate:local": "wrangler d1 migrations apply DB -c ../../wrangler.jsonc --local --env local",
+    "migrate:remote": "wrangler d1 migrations apply DB -c ../../wrangler.jsonc --remote",
+    "cf-typegen": "wrangler types -c ../../wrangler.jsonc",
     "auth:schema": "auth generate --config scripts/auth-schema.config.ts --output /dev/stdout --yes"
   },
   "dependencies": {
@@ -34,5 +34,12 @@
     "better-sqlite3": "^13.0.3",
     "vitest": "^4.1.11",
     "wrangler": "^4.140.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/humbulls/croquis.git",
+    "directory": "packages/api"
+  },
+  "homepage": "https://github.com/humbulls/croquis#readme",
+  "bugs": "https://github.com/humbulls/croquis/issues"
 }

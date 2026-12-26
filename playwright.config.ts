@@ -9,7 +9,7 @@ import { defineConfig, devices } from '@playwright/test';
  *   pnpm build && pnpm e2e
  */
 
-const devVars = resolve('packages/api/.dev.vars');
+const devVars = resolve('.dev.vars');
 const fromDevVars = (name: string) =>
   existsSync(devVars)
     ? new RegExp(`^${name}=(.+)$`, 'm').exec(readFileSync(devVars, 'utf8'))?.[1]?.trim()
@@ -43,8 +43,8 @@ export default defineConfig({
       command: [
         `rm -rf ${state}`,
         `cd packages/api`,
-        `npx wrangler d1 migrations apply croquis --local --env local --persist-to ${state}`,
-        `npx wrangler dev --env local --port ${API_PORT} --persist-to ${state} --var ADMIN_TOKEN:${process.env.E2E_ADMIN_TOKEN} --var AUTH_SECRET:${authSecret} --var AI_PROVIDER:none --var SIGNUP_MODE:invite`,
+        `npx wrangler d1 migrations apply DB -c ../../wrangler.jsonc --local --env local --persist-to ${state}`,
+        `npx wrangler dev -c ../../wrangler.jsonc --env local --port ${API_PORT} --persist-to ${state} --var ADMIN_TOKEN:${process.env.E2E_ADMIN_TOKEN} --var AUTH_SECRET:${authSecret} --var AI_PROVIDER:none --var SIGNUP_MODE:invite`,
       ].join(' && '),
       url: `${API}/api/health`,
       reuseExistingServer: false,
