@@ -74,7 +74,8 @@ export function createAuth(env: Env, requestOrigin: string, options: AuthOptions
           text: `Someone asked to reset the password for ${user.email}.\n\nChoose a new password (the link is valid for one hour):\n${url}\n\nIf this wasn't you, ignore this email.`,
         });
         // The response must stay the same whether or not the account exists, so
-        // a failed delivery is reported to the operator, not to the requester.
+        // a mail the provider refuses is reported to the operator, not to the
+        // requester. Outages are caught for everyone before this (see app.ts).
         if (!delivered) console.error('password reset email could not be delivered');
       },
     },

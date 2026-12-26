@@ -5,6 +5,7 @@ import { AuthError, instance, requestPasswordReset, resetPassword } from '../../
 import { Button } from '../../ui/Button';
 import { Callout } from '../../ui/Display';
 import { Field, Input } from '../../ui/Form';
+import { failureText } from './failure';
 
 export function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
@@ -36,8 +37,8 @@ export function ForgotPasswordPage() {
           {canEmail ? t('auth.forgotIntro') : t('auth.forgotNoEmail')}
         </p>
       </div>
-      {failed ? <Callout tone="danger">{t('common.unknownError')}</Callout> : null}
-      {/* The server never says whether the address exists or the mail went out. */}
+      {failed ? <Callout tone="danger">{t('auth.forgotFailed')}</Callout> : null}
+      {/* The server never says whether the account exists. */}
       {sent ? <Callout tone="info">{t('auth.forgotSent')}</Callout> : null}
       {canEmail && !sent ? (
         <>
@@ -82,7 +83,7 @@ export function ResetPasswordPage() {
           const invalid = error instanceof AuthError && error.code === 'INVALID_TOKEN';
           setState(invalid ? 'invalid' : 'idle');
           if (!invalid) {
-            setFailure((error instanceof AuthError && error.message) || t('common.unknownError'));
+            setFailure(failureText(error));
           }
         }
       }}

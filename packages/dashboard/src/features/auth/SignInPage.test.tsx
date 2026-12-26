@@ -46,14 +46,18 @@ describe('social sign-in', () => {
     expect(await screen.findByText('Something went wrong.')).toBeTruthy();
   });
 
-  it('shows the rate limit and clears it on the next attempt', async () => {
-    fetchMock.mockResolvedValueOnce(respond(429, { code: 'rate_limited' }));
+  it.each([
+    ['Croquis', { code: 'rate_limited', detail: 'Too many requests' }],
+    ['Better Auth', { message: 'Too many requests. Please try again later.' }],
+  ])('translates the rate limit of %s and clears it on the next attempt', async (_, body) => {
+    setLocale('ja');
+    fetchMock.mockResolvedValueOnce(respond(429, body));
     fetchMock.mockReturnValueOnce(new Promise(() => {}));
     const button = screen.getByRole('button', { name: /GitHub/ });
     fireEvent.click(button);
-    expect(await screen.findByText(/Too many attempts/)).toBeTruthy();
+    expect(await screen.findByText(/試行回数が多すぎます/)).toBeTruthy();
 
     fireEvent.click(button);
-    await waitFor(() => expect(screen.queryByText(/Too many attempts/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/試行回数が多すぎます/)).toBeNull());
   });
 });

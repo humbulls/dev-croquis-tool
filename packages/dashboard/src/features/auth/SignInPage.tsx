@@ -5,6 +5,7 @@ import { AuthError, instance, signIn, signInSocial, signUp } from '../../lib/ses
 import { Button } from '../../ui/Button';
 import { Callout } from '../../ui/Display';
 import { Field, Input } from '../../ui/Form';
+import { failureText } from './failure';
 
 function nextPath(query: Record<string, string>): string {
   const next = query.next ?? '/projects';
@@ -27,12 +28,7 @@ function SocialButtons({
     try {
       await signInSocial(provider, `${location.origin}${next}`);
     } catch (err) {
-      const limited = err instanceof AuthError && err.code === 'rate_limited';
-      onError(
-        limited
-          ? t('auth.rateLimited')
-          : (err instanceof AuthError && err.message) || t('common.unknownError'),
-      );
+      onError(failureText(err));
     }
   };
   return (
@@ -62,11 +58,7 @@ export function SignInPage() {
       route(nextPath(query), true);
     } catch (err) {
       setError(
-        err instanceof AuthError && /INVALID/.test(err.code)
-          ? t('auth.invalid')
-          : err instanceof Error
-            ? err.message
-            : t('common.unknownError'),
+        err instanceof AuthError && /INVALID/.test(err.code) ? t('auth.invalid') : failureText(err),
       );
     } finally {
       setBusy(false);
@@ -128,7 +120,7 @@ export function SignUpPage() {
       );
       route(nextPath(query), true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('common.unknownError'));
+      setError(failureText(err));
     } finally {
       setBusy(false);
     }

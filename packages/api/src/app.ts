@@ -7,7 +7,7 @@ import { ZodError } from 'zod';
 import { getAuth } from './auth';
 import { VERSION } from './config';
 import type { AppEnv } from './env';
-import { ApiError, notImplemented, problem, validationError } from './http/problem';
+import { ApiError, problem, validationError } from './http/problem';
 import { rateLimit } from './http/rate-limit';
 import ai from './routes/ai';
 import comments from './routes/comments';
@@ -17,7 +17,7 @@ import projects from './routes/projects';
 import publicRoutes from './routes/public';
 import workspaces from './routes/workspaces';
 import { csrfGuard, resolvePrincipal, trustedOrigin } from './security/principal';
-import { emailEnabled } from './services/email';
+import { emailAvailable } from './services/email';
 import { handleMcp } from './services/mcp-remote';
 
 const app = new OpenAPIHono<AppEnv>();
@@ -79,10 +79,15 @@ app.use('/api/*', cors);
 app.on(['GET', 'POST'], '/api/auth/*', async (c) => {
   if (c.req.method === 'POST' && /\/(sign-in|sign-up|request-password-reset)/.test(c.req.path)) {
     await rateLimit(c, 'auth');
+    // Checked before looking at the address, so an outage reads the same with and without an account.
+    if (c.req.path.includes('/request-password-reset') && !(await emailAvailable(c.env)))
+      throw new ApiError(
+        503,
+        'email_unavailable',
+        'Service unavailable',
+        'This instance cannot send email right now',
+      );
   }
-  // Same answer for every address: without a mail provider no link can be sent.
-  if (c.req.path.endsWith('/request-password-reset') && !emailEnabled(c.env))
-    throw notImplemented('email_disabled', 'This instance cannot send email');
   return getAuth(c.env, new URL(c.req.url).origin).handler(c.req.raw);
 });
 

@@ -87,7 +87,9 @@ const en = {
   'auth.forgotNoEmail':
     'This instance cannot send email. Ask your instance operator for a reset link.',
   'auth.forgotSent':
-    'Request received. If an account exists for that address, a reset link should arrive within a few minutes. If it doesn’t, check your spam folder, try again later or ask your instance operator for a link.',
+    'Request received. If an account exists for that address, we’ll email it a reset link. If nothing arrives within a few minutes, check your spam folder, try again later or ask your instance operator for a link.',
+  'auth.forgotFailed':
+    'We can’t send reset links right now. Try again later or ask your instance operator for a link.',
   'auth.sendLink': 'Send reset link',
   'auth.resetTitle': 'Choose a new password',
   'auth.resetSubmit': 'Set password',
@@ -528,7 +530,9 @@ const ja: Record<MessageKey, string> = {
   'auth.forgotNoEmail':
     'このインスタンスはメールを送信できません。インスタンスの運用者に再設定リンクを発行してもらってください。',
   'auth.forgotSent':
-    '受け付けました。アカウントが存在する場合は、数分以内に再設定リンクが届きます。届かないときは、迷惑メールフォルダを確認し、時間をおいてもう一度試すか、インスタンスの運用者にリンクの発行を依頼してください。',
+    '受け付けました。アカウントが存在する場合は、再設定リンクをメールでお送りします。数分たっても届かないときは、迷惑メールフォルダを確認し、時間をおいてもう一度試すか、インスタンスの運用者にリンクの発行を依頼してください。',
+  'auth.forgotFailed':
+    '現在、再設定リンクを送信できません。時間をおいてもう一度試すか、インスタンスの運用者にリンクの発行を依頼してください。',
   'auth.sendLink': '再設定リンクを送る',
   'auth.resetTitle': '新しいパスワードを設定',
   'auth.resetSubmit': 'パスワードを設定',

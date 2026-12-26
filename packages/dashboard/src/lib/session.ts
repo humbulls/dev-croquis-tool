@@ -61,6 +61,7 @@ export class AuthError extends Error {
   constructor(
     readonly code: string,
     message: string,
+    readonly status: number,
   ) {
     super(message);
   }
@@ -72,7 +73,11 @@ async function authOrThrow(response: Response): Promise<void> {
     code?: string;
     message?: string;
   } | null;
-  throw new AuthError(body?.code ?? 'AUTH_ERROR', body?.message ?? response.statusText);
+  throw new AuthError(
+    body?.code ?? 'AUTH_ERROR',
+    body?.message ?? response.statusText,
+    response.status,
+  );
 }
 
 export async function signIn(email: string, password: string): Promise<void> {
