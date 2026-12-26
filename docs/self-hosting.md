@@ -48,7 +48,7 @@ Variables go in `wrangler.jsonc` → `vars`; secrets via `wrangler secret put`.
 | `PUBLIC_URL` | var | request origin | Canonical URL used in emails, Slack messages and issues |
 | `SIGNUP_MODE` | var | `invite` | `invite` or `open` |
 | `DASHBOARD_ORIGIN` | var | — | Extra origins allowed to call the API with cookies (comma-separated) |
-| `ENCRYPTION_KEY` | secret | derived | Base64 32-byte key for integration secrets |
+| `ENCRYPTION_KEY` | secret | derived | Base64 32-byte key for integration secrets. Set it before connecting integrations; setting or changing it later means connecting them again |
 | `AI_PROVIDER` | var | auto | `workers-ai`, `anthropic`, `openai` or `none` |
 | `AI_MODEL` | var | provider default | e.g. `claude-sonnet-5`, `gpt-5-mini`, `@cf/meta/llama-3.3-70b-instruct-fp8-fast` |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | secret | — | Use a hosted model instead of Workers AI |
@@ -69,11 +69,20 @@ Pull the new version (or sync your fork) and deploy again — `pnpm run deploy` 
 
 Coming from v0, carry your existing resources over to the new root `wrangler.jsonc` before deploying: your `database_id`, and the R2 `bucket_name` you already use. The v0 guide created `croquis-screenshots`, while the new default is `croquis-attachments`; with the wrong bucket, existing screenshots are not found.
 
+v1 also needs `AUTH_SECRET`, which v0 did not have, and a fresh build of the dashboard and widget. Secrets belong to a Worker name: the v0 Worker was called `croquis-api` and the new default is `croquis`, so set `ADMIN_TOKEN` again unless you keep the old `name` in `wrangler.jsonc`. Keeping it also keeps the `workers.dev` URL your widget snippets point at.
+
+```bash
+pnpm install && pnpm build
+npx wrangler secret put AUTH_SECRET      # openssl rand -hex 32
+npx wrangler secret put ADMIN_TOKEN      # only if the Worker name changed
+pnpm run deploy
+```
+
 Read the release notes before upgrading across a major version.
 
 ## Backups
 
-D1 keeps 30 days of point-in-time recovery (Time Travel):
+D1 keeps point-in-time recovery (Time Travel) for 7 days on the Workers free plan and 30 days on the paid plan:
 
 ```bash
 npx wrangler d1 time-travel info croquis
@@ -85,5 +94,5 @@ For offline copies, `npx wrangler d1 export croquis --remote --output backup.sql
 ## Operations
 
 - **Password resets without email:** `curl -X POST https://croquis.example.com/api/v1/admin/password-reset-links -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' -d '{"email":"someone@example.com"}'` returns a one-hour link.
-- **Logs:** Workers observability is enabled; every error response carries a `request_id` you can search for.
+- **Logs:** Workers observability is enabled; every error response carries a `request_id`, and unexpected errors (500) are logged with it. Per-request logs are off because password-reset links carry their token in the URL — keep `observability` as it is in `wrangler.jsonc` if you use your own config. If a reset email cannot be delivered, the log says `password reset email could not be delivered`; the person asking sees the same message as everyone else.
 - **Webhook retries** run every five minutes; dead deliveries can be retried from project settings.

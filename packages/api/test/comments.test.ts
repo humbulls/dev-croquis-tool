@@ -48,6 +48,8 @@ describe('creating comments', () => {
       number: 1,
       page_id: pricing.id,
       page_path: '/pricing',
+      // Matching ignores the query, but the stored URL keeps it to reopen the exact page state.
+      page_url: 'https://acme.example/pricing?utm=x#plans',
       source: 'dashboard',
       status: 'open',
       body_lang: 'en',

@@ -42,6 +42,7 @@ Copy a site link from **Share & review → More → Copy site link**.
 
 | Data | Notes |
 |---|---|
+| Page URL | the full address, **including the query string and fragment**; visible to members and share-link guests and included in exports, MCP output and linked issues |
 | Anchors | CSS selector from stable attributes, XPath, element text, click position |
 | Context | nearest heading, tag, trimmed `outerHTML`, attributes (no `style`/event handlers), a few computed styles |
 | Environment | viewport size, device pixel ratio, user agent, language, build id |
@@ -57,6 +58,8 @@ Copy a site link from **Share & review → More → Copy site link**.
 ```
 
 These attributes do not filter the context above: a comment on a surrounding element can still include the text and `outerHTML` of a masked or ignored region. Don't embed the widget on pages that render secrets into the DOM.
+
+The page URL is stored as is, so that it can reopen the same page state. Don't collect feedback on URLs whose query string or fragment contains tokens or personal data.
 
 ## Single-page apps
 

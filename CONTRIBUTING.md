@@ -14,7 +14,7 @@ pnpm --filter @croquis/api migrate:local                   # local D1
 pnpm dev:api                                               # http://localhost:8787 (API + dashboard + widget)
 ```
 
-Open <http://localhost:8787>, create the owner with your `ADMIN_TOKEN`, create a project and try the widget on the demo site:
+Open <http://localhost:8787>, create the owner with your `ADMIN_TOKEN`, create a project with **Widget visibility** set to *Always visible to every visitor* (the default only shows the widget to people who come through a review link; you can change it later in the project settings). Then try the widget on the demo site:
 
 ```bash
 python3 -m http.server 4321 --directory examples/demo-site
