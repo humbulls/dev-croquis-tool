@@ -37,7 +37,8 @@ export function ForgotPasswordPage() {
         </p>
       </div>
       {failed ? <Callout tone="danger">{t('common.unknownError')}</Callout> : null}
-      {sent ? <Callout tone="success">{t('auth.forgotSent')}</Callout> : null}
+      {/* The server never says whether the address exists or the mail went out. */}
+      {sent ? <Callout tone="info">{t('auth.forgotSent')}</Callout> : null}
       {canEmail && !sent ? (
         <>
           <Field label={t('common.email')}>

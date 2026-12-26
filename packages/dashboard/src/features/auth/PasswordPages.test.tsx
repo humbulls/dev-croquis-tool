@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 describe('ForgotPasswordPage', () => {
-  it('only reports the link as sent when the request succeeded, and can be retried', async () => {
+  it('only confirms the request when it succeeded, and can be retried', async () => {
     fetchMock.mockResolvedValueOnce(respond(429, { code: 'rate_limited' }));
     fetchMock.mockResolvedValueOnce(respond(200, { status: true }));
     render(
@@ -48,10 +48,12 @@ describe('ForgotPasswordPage', () => {
     const form = screen.getByLabelText('Email').closest('form') as HTMLFormElement;
     fireEvent.submit(form);
     expect(await screen.findByText('Something went wrong.')).toBeTruthy();
-    expect(screen.queryByText(/a reset link is on its way/)).toBeNull();
+    expect(screen.queryByText(/Request received/)).toBeNull();
 
     fireEvent.submit(form);
-    expect(await screen.findByText(/a reset link is on its way/)).toBeTruthy();
+    // Never claims the mail went out: the server does not reveal that.
+    const notice = await screen.findByText(/Request received\. If an account exists/);
+    expect(notice.textContent).toMatch(/If it doesn’t, .*ask your instance operator/);
     expect(screen.queryByText('Something went wrong.')).toBeNull();
   });
 });

@@ -85,7 +85,8 @@ const en = {
   'auth.forgotIntro': 'Enter your email and we’ll send you a link to choose a new password.',
   'auth.forgotNoEmail':
     'This instance cannot send email. Ask your instance operator for a reset link.',
-  'auth.forgotSent': 'If an account exists for that address, a reset link is on its way.',
+  'auth.forgotSent':
+    'Request received. If an account exists for that address, a reset link should arrive within a few minutes. If it doesn’t, check your spam folder, try again later or ask your instance operator for a link.',
   'auth.sendLink': 'Send reset link',
   'auth.resetTitle': 'Choose a new password',
   'auth.resetSubmit': 'Set password',
@@ -524,7 +525,8 @@ const ja: Record<MessageKey, string> = {
     'メールアドレスを入力すると、新しいパスワードを設定するリンクをお送りします。',
   'auth.forgotNoEmail':
     'このインスタンスはメールを送信できません。インスタンスの運用者に再設定リンクを発行してもらってください。',
-  'auth.forgotSent': 'アカウントが存在する場合、再設定リンクを送信しました。',
+  'auth.forgotSent':
+    '受け付けました。アカウントが存在する場合は、数分以内に再設定リンクが届きます。届かないときは、迷惑メールフォルダを確認し、時間をおいてもう一度試すか、インスタンスの運用者にリンクの発行を依頼してください。',
   'auth.sendLink': '再設定リンクを送る',
   'auth.resetTitle': '新しいパスワードを設定',
   'auth.resetSubmit': 'パスワードを設定',

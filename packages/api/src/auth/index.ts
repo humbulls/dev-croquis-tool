@@ -1,3 +1,4 @@
+import { waitUntil } from 'cloudflare:workers';
 import { APIError, betterAuth } from 'better-auth';
 import { runtimeConfig } from '../config';
 import type { Env } from '../env';
@@ -67,11 +68,14 @@ export function createAuth(env: Env, requestOrigin: string, options: AuthOptions
           options.onResetLink(url);
           return;
         }
-        await sendEmail(env, {
+        const delivered = await sendEmail(env, {
           to: user.email,
           subject: 'Reset your Croquis password',
           text: `Someone asked to reset the password for ${user.email}.\n\nChoose a new password (the link is valid for one hour):\n${url}\n\nIf this wasn't you, ignore this email.`,
         });
+        // The response must stay the same whether or not the account exists, so
+        // a failed delivery is reported to the operator, not to the requester.
+        if (!delivered) console.error('password reset email could not be delivered');
       },
     },
     socialProviders,
@@ -82,6 +86,9 @@ export function createAuth(env: Env, requestOrigin: string, options: AuthOptions
     },
     advanced: {
       database: { generateId: () => crypto.randomUUID() },
+      // Reset emails go out after the response: waiting for the mail provider
+      // only when the account exists would reveal that it does.
+      backgroundTasks: { handler: waitUntil },
       ipAddress: { ipAddressHeaders: ['cf-connecting-ip', 'x-forwarded-for'] },
     },
     databaseHooks: {
