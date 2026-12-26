@@ -9,7 +9,12 @@
   "main": "packages/api/src/index.ts",
   "compatibility_date": "2026-08-20",
   "compatibility_flags": ["nodejs_compat"],
-  "observability": { "enabled": true },
+  // One log line per request would record its URL, and password-reset links carry
+  // their token in it. Errors are still logged, with their request_id.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
   "assets": {
     "directory": "packages/dashboard/dist",
     "binding": "ASSETS",
