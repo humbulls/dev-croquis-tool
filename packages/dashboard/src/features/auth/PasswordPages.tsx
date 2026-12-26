@@ -9,7 +9,7 @@ import { failureText } from './failure';
 
 export function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const canEmail = instance.value?.email_enabled ?? false;
   return (
@@ -18,14 +18,15 @@ export function ForgotPasswordPage() {
       onSubmit={async (event) => {
         event.preventDefault();
         setBusy(true);
-        setFailed(false);
+        setFailure(null);
         try {
           await requestPasswordReset(
             String(new FormData(event.currentTarget as HTMLFormElement).get('email')),
           );
           setSent(true);
-        } catch {
-          setFailed(true);
+        } catch (error) {
+          const outage = error instanceof AuthError && error.code === 'email_unavailable';
+          setFailure(outage ? t('auth.forgotFailed') : failureText(error));
         } finally {
           setBusy(false);
         }
@@ -37,7 +38,7 @@ export function ForgotPasswordPage() {
           {canEmail ? t('auth.forgotIntro') : t('auth.forgotNoEmail')}
         </p>
       </div>
-      {failed ? <Callout tone="danger">{t('auth.forgotFailed')}</Callout> : null}
+      {failure ? <Callout tone="danger">{failure}</Callout> : null}
       {/* The server never says whether the account exists. */}
       {sent ? <Callout tone="info">{t('auth.forgotSent')}</Callout> : null}
       {canEmail && !sent ? (

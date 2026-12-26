@@ -56,10 +56,22 @@ describe('ForgotPasswordPage', () => {
     expect(notice.textContent).toMatch(/If nothing arrives .*ask your instance operator/);
     expect(screen.queryByText(/can’t send reset links right now/)).toBeNull();
   });
+
+  it('does not call a rate limit a mail outage', async () => {
+    fetchMock.mockResolvedValueOnce(respond(429, { code: 'rate_limited' }));
+    render(
+      <LocationProvider>
+        <ForgotPasswordPage />
+      </LocationProvider>,
+    );
+    fireEvent.submit(screen.getByLabelText('Email').closest('form') as HTMLFormElement);
+    expect(await screen.findByText(/Too many attempts/)).toBeTruthy();
+    expect(screen.queryByText(/can’t send reset links right now/)).toBeNull();
+  });
 });
 
 describe('ResetPasswordPage', () => {
-  function submitWith(response: Response) {
+  function submitWith(password: string, response: Response) {
     history.replaceState(null, '', '/reset-password?token=t0ken');
     fetchMock.mockResolvedValueOnce(response);
     render(
@@ -67,17 +79,22 @@ describe('ResetPasswordPage', () => {
         <ResetPasswordPage />
       </LocationProvider>,
     );
-    fireEvent.submit(screen.getByLabelText(/New password/).closest('form') as HTMLFormElement);
+    const input = screen.getByLabelText(/New password/);
+    fireEvent.input(input, { target: { value: password } });
+    fireEvent.submit(input.closest('form') as HTMLFormElement);
   }
 
   it('says the link is invalid only when the token is rejected', async () => {
-    submitWith(respond(400, { code: 'INVALID_TOKEN', message: 'Invalid token' }));
+    submitWith('a new password', respond(400, { code: 'INVALID_TOKEN', message: 'Invalid token' }));
     expect(await screen.findByText(/invalid or has expired/)).toBeTruthy();
     expect(screen.queryByLabelText(/New password/)).toBeNull();
   });
 
   it('shows the reason and keeps the form for other failures', async () => {
-    submitWith(respond(400, { code: 'PASSWORD_TOO_LONG', message: 'Password too long' }));
+    submitWith(
+      'x'.repeat(201),
+      respond(400, { code: 'PASSWORD_TOO_LONG', message: 'Password too long' }),
+    );
     expect(await screen.findByText('Password too long')).toBeTruthy();
     expect(screen.queryByText(/invalid or has expired/)).toBeNull();
     expect(screen.getByLabelText(/New password/)).toBeTruthy();
