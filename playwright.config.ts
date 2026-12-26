@@ -1,5 +1,4 @@
 import { randomBytes } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
@@ -9,14 +8,10 @@ import { defineConfig, devices } from '@playwright/test';
  *   pnpm build && pnpm e2e
  */
 
-const devVars = resolve('.dev.vars');
-const fromDevVars = (name: string) =>
-  existsSync(devVars)
-    ? new RegExp(`^${name}=(.+)$`, 'm').exec(readFileSync(devVars, 'utf8'))?.[1]?.trim()
-    : undefined;
-
-process.env.E2E_ADMIN_TOKEN ??= fromDevVars('ADMIN_TOKEN') ?? 'e2e-admin-token';
-const authSecret = fromDevVars('AUTH_SECRET') ?? randomBytes(32).toString('hex');
+// Throwaway credentials: they end up in the wrangler command line, so never
+// read .dev.vars here. `--var` takes precedence over that file.
+process.env.E2E_ADMIN_TOKEN ??= 'e2e-admin-token';
+const authSecret = randomBytes(32).toString('hex');
 const API_PORT = 8788;
 const SITE_PORT = 4321;
 const state = resolve('e2e/.state');
