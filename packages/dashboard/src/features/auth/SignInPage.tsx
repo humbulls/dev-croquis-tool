@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { t } from '../../lib/i18n';
-import { AuthError, instance, signIn, signUp } from '../../lib/session';
+import { AuthError, instance, signIn, signInSocial, signUp } from '../../lib/session';
 import { Button } from '../../ui/Button';
 import { Callout } from '../../ui/Display';
 import { Field, Input } from '../../ui/Form';
@@ -10,6 +10,26 @@ function nextPath(query: Record<string, string>): string {
   const next = query.next ?? '/projects';
   // Only same-app paths — never redirect to another origin.
   return next.startsWith('/') && !next.startsWith('//') ? next : '/projects';
+}
+
+/** GitHub / Google buttons when the instance has them configured. */
+function SocialButtons({ next }: { next: string }) {
+  const providers = instance.value?.social_providers ?? [];
+  if (providers.length === 0) return null;
+  return (
+    <>
+      <p class="c-divider-text">{t('auth.or')}</p>
+      {providers.map((provider) => (
+        <Button
+          key={provider}
+          block
+          onClick={() => signInSocial(provider, `${location.origin}${next}`)}
+        >
+          {t(provider === 'github' ? 'auth.github' : 'auth.google')}
+        </Button>
+      ))}
+    </>
+  );
 }
 
 export function SignInPage() {
@@ -52,9 +72,13 @@ export function SignInPage() {
           <Input id={id} name="password" type="password" required autoComplete="current-password" />
         )}
       </Field>
+      <a href="/forgot-password" class="u-text-sm">
+        {t('auth.forgot')}
+      </a>
       <Button type="submit" variant="primary" size="lg" block loading={busy}>
         {t('auth.signIn')}
       </Button>
+      <SocialButtons next={nextPath(query)} />
       <p class="u-muted u-text-sm">
         {instance.value?.signup_mode === 'open' ? (
           <>

@@ -80,6 +80,18 @@ const en = {
   'auth.or': 'or',
   'auth.invalid': 'Email or password is not correct.',
   'auth.passwordHint': 'At least 8 characters.',
+  'auth.forgot': 'Forgot password?',
+  'auth.forgotTitle': 'Reset your password',
+  'auth.forgotIntro': 'Enter your email and we’ll send you a link to choose a new password.',
+  'auth.forgotNoEmail':
+    'This instance cannot send email. Ask your instance operator for a reset link.',
+  'auth.forgotSent': 'If an account exists for that address, a reset link is on its way.',
+  'auth.sendLink': 'Send reset link',
+  'auth.resetTitle': 'Choose a new password',
+  'auth.resetSubmit': 'Set password',
+  'auth.resetDone': 'Password updated — sign in with your new password.',
+  'auth.resetInvalid': 'This reset link is invalid or has expired.',
+  'auth.backToSignIn': 'Back to sign in',
   'setup.title': 'Set up Croquis',
   'setup.intro':
     'Create the owner account for this instance. You need the ADMIN_TOKEN secret you set when deploying.',
@@ -506,6 +518,19 @@ const ja: Record<MessageKey, string> = {
   'auth.or': 'または',
   'auth.invalid': 'メールアドレスまたはパスワードが違います。',
   'auth.passwordHint': '8 文字以上',
+  'auth.forgot': 'パスワードをお忘れですか？',
+  'auth.forgotTitle': 'パスワードの再設定',
+  'auth.forgotIntro':
+    'メールアドレスを入力すると、新しいパスワードを設定するリンクをお送りします。',
+  'auth.forgotNoEmail':
+    'このインスタンスはメールを送信できません。インスタンスの運用者に再設定リンクを発行してもらってください。',
+  'auth.forgotSent': 'アカウントが存在する場合、再設定リンクを送信しました。',
+  'auth.sendLink': '再設定リンクを送る',
+  'auth.resetTitle': '新しいパスワードを設定',
+  'auth.resetSubmit': 'パスワードを設定',
+  'auth.resetDone': 'パスワードを更新しました。新しいパスワードでサインインしてください。',
+  'auth.resetInvalid': 'この再設定リンクは無効か、期限切れです。',
+  'auth.backToSignIn': 'サインインに戻る',
   'setup.title': 'Croquis のセットアップ',
   'setup.intro':
     'このインスタンスのオーナーアカウントを作成します。デプロイ時に設定した ADMIN_TOKEN が必要です。',

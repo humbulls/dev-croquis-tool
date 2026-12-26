@@ -28,6 +28,8 @@ export const UpdateMemberInput = named('UpdateMemberInput', s.updateMemberInput)
 export const CreateInvitationInput = named('CreateInvitationInput', s.createInvitationInput);
 export const CreateApiKeyInput = named('CreateApiKeyInput', s.createApiKeyInput);
 export const SetupInput = named('SetupInput', s.setupInput);
+export const PasswordResetLinkInput = named('PasswordResetLinkInput', s.passwordResetLinkInput);
+export const PasswordResetLink = named('PasswordResetLink', s.passwordResetLinkSchema);
 
 // Projects
 export const Project = named('Project', s.projectSchema);

@@ -2,6 +2,7 @@ import { useEffect } from 'preact/hooks';
 import { ErrorBoundary, LocationProvider, lazy, Route, Router, useLocation } from 'preact-iso';
 import { AuthLayout } from './features/auth/AuthLayout';
 import { InvitePage } from './features/auth/InvitePage';
+import { ForgotPasswordPage, ResetPasswordPage } from './features/auth/PasswordPages';
 import { SetupPage } from './features/auth/SetupPage';
 import { SignInPage, SignUpPage } from './features/auth/SignInPage';
 import { ProjectsPage } from './features/projects/ProjectsPage';
@@ -106,6 +107,22 @@ function Routes() {
         component={({ token }: { token: string }) => (
           <AuthLayout>
             <InvitePage token={token} />
+          </AuthLayout>
+        )}
+      />
+      <Route
+        path="/forgot-password"
+        component={() => (
+          <AuthLayout>
+            <ForgotPasswordPage />
+          </AuthLayout>
+        )}
+      />
+      <Route
+        path="/reset-password"
+        component={() => (
+          <AuthLayout>
+            <ResetPasswordPage />
           </AuthLayout>
         )}
       />

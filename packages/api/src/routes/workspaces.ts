@@ -79,6 +79,11 @@ app.openapi(
         needs_setup: (row?.n ?? 0) === 0,
         signup_mode: config.signupMode,
         ai_enabled: aiConfigured(c.env),
+        email_enabled: emailEnabled(c.env),
+        social_providers: [
+          ...(c.env.GITHUB_CLIENT_ID && c.env.GITHUB_CLIENT_SECRET ? (['github'] as const) : []),
+          ...(c.env.GOOGLE_CLIENT_ID && c.env.GOOGLE_CLIENT_SECRET ? (['google'] as const) : []),
+        ],
         edition: config.edition,
         version: VERSION,
       },
@@ -161,6 +166,46 @@ app.openapi(
       },
       201,
     );
+  },
+);
+
+app.openapi(
+  route({
+    method: 'post',
+    path: '/admin/password-reset-links',
+    tags: ['Setup'],
+    summary: 'Issue a password reset link',
+    description:
+      'For instances without email: the operator (ADMIN_TOKEN) creates a one-hour reset link to hand to the user. With email configured, users reset their password from the sign-in page.',
+    request: body(S.PasswordResetLinkInput),
+    responses: { 201: json(S.PasswordResetLink, 'Reset link') },
+  }),
+  async (c) => {
+    if (c.get('principal').type !== 'admin')
+      throw forbidden('Only the instance operator (ADMIN_TOKEN) can issue reset links');
+    const { email } = c.req.valid('json');
+    const user = await c.env.DB.prepare('SELECT id FROM users WHERE email = ?')
+      .bind(email.toLowerCase())
+      .first();
+    if (!user) throw notFound('user');
+    const origin = runtimeConfig(c.env).publicUrl ?? new URL(c.req.url).origin;
+    const captured: { url: string | null } = { url: null };
+    const auth = createAuth(c.env, new URL(c.req.url).origin, {
+      onResetLink: (link) => {
+        captured.url = link;
+      },
+    });
+    await auth.api.requestPasswordReset({
+      body: { email, redirectTo: `${origin}/reset-password` },
+    });
+    if (!captured.url)
+      throw new ApiError(
+        500,
+        'reset_link_failed',
+        'Internal server error',
+        'Could not create a reset link',
+      );
+    return c.json({ url: captured.url, expires_at: Date.now() + 3_600_000 }, 201);
   },
 );
 

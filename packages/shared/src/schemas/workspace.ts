@@ -130,6 +130,10 @@ export const setupStatusSchema = z.object({
   needs_setup: z.boolean(),
   signup_mode: z.enum(SIGNUP_MODES),
   ai_enabled: z.boolean(),
+  /** True when the instance can send email (invitations, password resets). */
+  email_enabled: z.boolean(),
+  /** Social sign-in providers configured on this instance. */
+  social_providers: z.array(z.enum(['github', 'google'])),
   /** "self-hosted" or "cloud" (Croquis Cloud). */
   edition: z.enum(['self-hosted', 'cloud']),
   version: z.string(),
@@ -145,3 +149,8 @@ export const setupInput = z.object({
   workspace_name: z.string().trim().min(1).max(FIELD_LIMITS.workspaceName),
 });
 export type SetupInput = z.infer<typeof setupInput>;
+
+/** POST /admin/password-reset-links — operator-issued reset link (instances without email). */
+export const passwordResetLinkInput = z.object({ email: z.email().max(FIELD_LIMITS.email) });
+export const passwordResetLinkSchema = z.object({ url: z.string(), expires_at: epochMs });
+export type PasswordResetLink = z.infer<typeof passwordResetLinkSchema>;

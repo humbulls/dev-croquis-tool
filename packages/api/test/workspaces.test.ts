@@ -288,3 +288,50 @@ describe('the admin token', () => {
     expect((await json(response)).data.length).toBeGreaterThanOrEqual(1);
   });
 });
+
+describe('password reset', () => {
+  it('lets the operator issue a one-hour reset link that sets a new password', async () => {
+    const member = await addMember(owner, uniqueEmail('forgetful'));
+    expect(
+      (await api.post('/admin/password-reset-links', { email: member.email }, owner)).status,
+    ).toBe(403);
+    const response = await api.post(
+      '/admin/password-reset-links',
+      { email: member.email },
+      { token: ADMIN_TOKEN },
+    );
+    expect(response.status).toBe(201);
+    const { url } = await json(response);
+    expect(url).toContain('/api/auth/reset-password/');
+
+    // Following the link redirects to the dashboard with the token.
+    const redirect = await call(new URL(url).pathname + new URL(url).search, {
+      redirect: 'manual',
+    });
+    const location = redirect.headers.get('location') ?? '';
+    expect(location).toContain('/reset-password?token=');
+    const token = new URL(location).searchParams.get('token');
+
+    const reset = await call('/api/auth/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: BASE },
+      body: JSON.stringify({ token, newPassword: 'a brand new passphrase' }),
+    });
+    expect(reset.status).toBe(200);
+    const signin = await call('/api/auth/sign-in/email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: BASE },
+      body: JSON.stringify({ email: member.email, password: 'a brand new passphrase' }),
+    });
+    expect(signin.status).toBe(200);
+    expect(
+      (
+        await api.post(
+          '/admin/password-reset-links',
+          { email: 'nobody@example.com' },
+          { token: ADMIN_TOKEN },
+        )
+      ).status,
+    ).toBe(404);
+  });
+});

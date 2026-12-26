@@ -2,6 +2,7 @@ import { APIError, betterAuth } from 'better-auth';
 import { runtimeConfig } from '../config';
 import type { Env } from '../env';
 import { hashPassword, verifyPassword } from '../security/crypto';
+import { sendEmail } from '../services/email';
 import { coreSchemaOptions } from './schema-options';
 
 export interface AuthOptions {
@@ -10,6 +11,8 @@ export interface AuthOptions {
    * this, after it has verified ADMIN_TOKEN and that no user exists yet.
    */
   bootstrap?: boolean;
+  /** Receives password-reset links instead of emailing them (operator-issued resets). */
+  onResetLink?: (url: string) => void;
 }
 
 /**
@@ -56,6 +59,19 @@ export function createAuth(env: Env, requestOrigin: string, options: AuthOptions
       password: {
         hash: hashPassword,
         verify: ({ hash, password }) => verifyPassword(password, hash),
+      },
+      resetPasswordTokenExpiresIn: 60 * 60,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, url }) => {
+        if (options.onResetLink) {
+          options.onResetLink(url);
+          return;
+        }
+        await sendEmail(env, {
+          to: user.email,
+          subject: 'Reset your Croquis password',
+          text: `Someone asked to reset the password for ${user.email}.\n\nChoose a new password (the link is valid for one hour):\n${url}\n\nIf this wasn't you, ignore this email.`,
+        });
       },
     },
     socialProviders,

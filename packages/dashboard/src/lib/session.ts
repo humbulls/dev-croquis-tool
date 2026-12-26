@@ -114,3 +114,16 @@ export async function updateName(name: string): Promise<void> {
   await authOrThrow(await authPost('update-user', { name }));
   await loadMe();
 }
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  await authOrThrow(
+    await authPost('request-password-reset', {
+      email,
+      redirectTo: `${location.origin}/reset-password`,
+    }),
+  );
+}
+
+export async function resetPassword(token: string, newPassword: string): Promise<void> {
+  await authOrThrow(await authPost('reset-password', { token, newPassword }));
+}
