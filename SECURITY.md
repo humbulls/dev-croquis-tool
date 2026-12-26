@@ -35,7 +35,7 @@ Croquis holds unreleased client work and accepts input from people outside the t
 - Register the origins of the sites you review; with none registered the widget accepts any origin.
 - Keep `SIGNUP_MODE=invite` unless you run a public service.
 - Comments store the full page URL, including the query string and fragment, so that reviewers can reopen the exact state they commented on. It is shown to workspace members and share-link guests and is passed on to exports, agents and GitHub / Linear issues. Don't collect feedback on URLs that carry tokens or personal data.
-- Password-reset links carry a one-hour, single-use token in the URL. The bundled `wrangler.jsonc` therefore turns off per-request logs (`observability.logs.invocation_logs`). Keep that setting if you maintain your own config, and apply the same care to anything else that records request URLs, such as Logpush, `wrangler tail` or a proxy in front of the Worker.
+- Password-reset links carry a one-hour, single-use token in the URL. The bundled `wrangler.jsonc` therefore turns off per-request logs (`observability.logs.invocation_logs`). Keep that setting if you maintain your own config, and apply the same care to anything else that records request URLs, such as Logpush, `wrangler tail`, a proxy in front of the Worker, or the terminal output of `wrangler dev`.
 - The widget sends element text and a trimmed `outerHTML` as context. `data-croquis-mask` only blanks a region in screenshots, and `data-croquis-ignore` only stops elements inside it from being selected; neither removes the region's text or HTML from the context of a comment on a surrounding element. Don't embed the widget on pages that render secrets into the DOM.
 
 ## Known limitations

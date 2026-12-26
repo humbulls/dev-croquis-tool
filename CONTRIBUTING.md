@@ -31,7 +31,7 @@ For dashboard work with hot reload, run `pnpm dev:dashboard` (Vite on :5173, pro
 | `pnpm typecheck` | TypeScript in every package |
 | `pnpm test` | Unit and integration tests (API tests run in workerd with real D1/R2) |
 | `pnpm check:tokens` | No hardcoded design values in component CSS |
-| `pnpm e2e` | Playwright end-to-end suite (run `pnpm build` first) |
+| `pnpm e2e` | Playwright end-to-end suite (run `pnpm build` first, and `pnpm exec playwright install chromium` once) |
 
 CI runs all of them except `pnpm e2e` on every pull request, so run the end-to-end suite locally when you change a user flow.
 

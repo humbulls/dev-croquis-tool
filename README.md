@@ -62,7 +62,7 @@ flowchart LR
 2. Open the deployed URL, enter the `ADMIN_TOKEN` and create the owner account.
 3. Create a project, paste the widget snippet into your site, and share a review link.
 
-Prefer the CLI? See [self-hosting](docs/self-hosting.md) — `pnpm install && pnpm build && pnpm run deploy`.
+Prefer the CLI? Follow [self-hosting](docs/self-hosting.md): create the D1 database, the R2 bucket and the two secrets, then run `pnpm run deploy`.
 
 ## Add the widget to a site
 
@@ -70,7 +70,7 @@ Prefer the CLI? See [self-hosting](docs/self-hosting.md) — `pnpm install && pn
 <script src="https://croquis.example.com/widget.js" data-croquis-key="ing_…" defer></script>
 ```
 
-By default the widget only appears for reviewers who open your site through a Croquis review link (`?croquis=…`), so visitors never see it. Switch a project to *always* for open beta feedback. Details: [widget guide](docs/widget.md).
+By default the widget only appears for reviewers who open your site through a site link from **Share & review → More → Copy site link** (`?croquis=…`), so visitors never see it. Switch a project to *always* for open beta feedback. Details: [widget guide](docs/widget.md).
 
 ## Connect your AI agent
 

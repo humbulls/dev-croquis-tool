@@ -25,7 +25,7 @@ Tag managers can set `window.CroquisWidget = { ingestKey, apiUrl, lang, buildId 
 
 | Mode | Who sees the widget | Identity |
 |---|---|---|
-| **Activated** (default) | Only people who open the site through a review link (`https://your-site/?croquis=<slug>`). The session is remembered on that site. | Named reviewer, verified |
+| **Activated** (default) | Only people who open the site through a site link (`https://your-site/?croquis=<slug>`). The session is remembered on that site. | Named reviewer, verified |
 | **Always** | Every visitor | Optional name, marked unverified |
 | **Off** | Nobody | — |
 
@@ -53,7 +53,7 @@ Copy a site link from **Share & review → More → Copy site link**.
 
 ```html
 <input type="password">                     <!-- always blanked in screenshots -->
-<div data-croquis-mask>…</div>               <!-- blanked in screenshots -->
+<div data-croquis-mask>…</div>               <!-- blanked in screenshots; wrap images in it -->
 <section data-croquis-ignore>…</section>     <!-- cannot be selected for comments -->
 ```
 
@@ -67,10 +67,10 @@ The widget follows `history.pushState` / `replaceState` / `popstate`: pins are r
 
 ## Content Security Policy
 
-Allow the Croquis origin in `script-src` and `connect-src`, and `img-src data:` if you use screenshots:
+Allow the Croquis origin in `script-src` and `connect-src`. Screenshots also need `data:` (to capture) and the Croquis origin (to show them in threads) in `img-src`. The widget styles itself with inline `<style>` elements, so a `style-src` without `'unsafe-inline'` leaves it unstyled:
 
 ```
-script-src 'self' https://croquis.example.com; connect-src 'self' https://croquis.example.com
+script-src 'self' https://croquis.example.com; connect-src 'self' https://croquis.example.com; img-src 'self' data: https://croquis.example.com; style-src 'self' 'unsafe-inline'
 ```
 
 ## Pin stability

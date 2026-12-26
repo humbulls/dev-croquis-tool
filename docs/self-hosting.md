@@ -45,7 +45,7 @@ Variables go in `wrangler.jsonc` → `vars`; secrets via `wrangler secret put`.
 |---|---|---|---|
 | `AUTH_SECRET` | secret | — (required) | Signs sessions and share tokens; derives the integration encryption key if `ENCRYPTION_KEY` is unset |
 | `ADMIN_TOKEN` | secret | — | Required for `/setup`; operator bearer token (all workspaces) |
-| `PUBLIC_URL` | var | request origin | Canonical URL used in emails, Slack messages and issues |
+| `PUBLIC_URL` | var | request origin | Canonical URL used in emails, Slack messages and issues. When unset, emails use the origin of the request, and Slack messages and issues have no link back to Croquis |
 | `SIGNUP_MODE` | var | `invite` | `invite` or `open` |
 | `DASHBOARD_ORIGIN` | var | — | Extra origins allowed to call the API with cookies (comma-separated) |
 | `ENCRYPTION_KEY` | secret | derived | Base64 32-byte key for integration secrets. Set it before connecting integrations; setting or changing it later means connecting them again |
@@ -78,6 +78,8 @@ npx wrangler secret put ADMIN_TOKEN      # only if the Worker name changed
 pnpm run deploy
 ```
 
+If your settings live in `wrangler.prod.jsonc`, replace `pnpm run deploy` with the two commands from Option B, and add `-c wrangler.prod.jsonc` to the `secret` commands above and the `d1` commands under Backups.
+
 Then replace the embed on every reviewed site. The v0 script (`croquis-widget.js`, hosted separately) posts to `/ingest/comments`, which v1 no longer has, so its comments are lost until you switch to the script the Worker serves. Existing ingest keys stay valid, and migrated projects keep the widget visible to every visitor:
 
 ```html
@@ -102,5 +104,5 @@ For offline copies, `npx wrangler d1 export croquis --remote --output backup.sql
 ## Operations
 
 - **Password resets without email:** `curl -X POST https://croquis.example.com/api/v1/admin/password-reset-links -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' -d '{"email":"someone@example.com"}'` returns a one-hour link.
-- **Logs:** Workers observability is enabled; every error response carries a `request_id`, and unexpected errors (500) are logged with it. Per-request logs are off because password-reset links carry their token in the URL — keep `observability` as it is in `wrangler.jsonc` if you use your own config. If the mail provider is down or rejects the API key, every reset request gets the same error (`503 email_unavailable`). If it refuses a single email, only the log says so (`password reset email could not be delivered`), because telling the person asking would reveal that the account exists.
+- **Logs:** Workers observability is enabled; every error response carries a `request_id`, and unexpected errors (500) are logged with it. Per-request logs are off because password-reset links carry their token in the URL — keep `observability` as it is in `wrangler.jsonc` if you use your own config. If the mail provider is down or rejects the API key, every reset request gets the same error (`503 email_unavailable`). If it refuses a single email, or the reset token cannot be stored, only the log says so (`password reset email could not be delivered`, `password reset request failed`), because telling the person asking would reveal that the account exists.
 - **Webhook retries** run every five minutes; dead deliveries can be retried from project settings.
