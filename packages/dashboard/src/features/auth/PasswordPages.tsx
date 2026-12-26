@@ -8,6 +8,7 @@ import { Field, Input } from '../../ui/Form';
 
 export function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const canEmail = instance.value?.email_enabled ?? false;
   return (
@@ -16,12 +17,15 @@ export function ForgotPasswordPage() {
       onSubmit={async (event) => {
         event.preventDefault();
         setBusy(true);
+        setFailed(false);
         try {
           await requestPasswordReset(
             String(new FormData(event.currentTarget as HTMLFormElement).get('email')),
           );
-        } finally {
           setSent(true);
+        } catch {
+          setFailed(true);
+        } finally {
           setBusy(false);
         }
       }}
@@ -32,6 +36,7 @@ export function ForgotPasswordPage() {
           {canEmail ? t('auth.forgotIntro') : t('auth.forgotNoEmail')}
         </p>
       </div>
+      {failed ? <Callout tone="danger">{t('common.unknownError')}</Callout> : null}
       {sent ? <Callout tone="success">{t('auth.forgotSent')}</Callout> : null}
       {canEmail && !sent ? (
         <>
@@ -57,12 +62,14 @@ export function ResetPasswordPage() {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'invalid'>(
     query.token && !query.error ? 'idle' : 'invalid',
   );
+  const [failure, setFailure] = useState<string | null>(null);
   return (
     <form
       class="c-auth__card"
       onSubmit={async (event) => {
         event.preventDefault();
         setState('busy');
+        setFailure(null);
         try {
           await resetPassword(
             query.token ?? '',
@@ -70,12 +77,18 @@ export function ResetPasswordPage() {
           );
           setState('done');
         } catch (error) {
-          setState(error instanceof AuthError ? 'invalid' : 'idle');
+          // Only a rejected token makes the link useless; anything else can be retried.
+          const invalid = error instanceof AuthError && error.code === 'INVALID_TOKEN';
+          setState(invalid ? 'invalid' : 'idle');
+          if (!invalid) {
+            setFailure((error instanceof AuthError && error.message) || t('common.unknownError'));
+          }
         }
       }}
     >
       <h2>{t('auth.resetTitle')}</h2>
       {state === 'invalid' ? <Callout tone="danger">{t('auth.resetInvalid')}</Callout> : null}
+      {failure ? <Callout tone="danger">{failure}</Callout> : null}
       {state === 'done' ? <Callout tone="success">{t('auth.resetDone')}</Callout> : null}
       {state === 'idle' || state === 'busy' ? (
         <>
