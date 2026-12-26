@@ -77,10 +77,11 @@ app.use('/api/*', cors);
 // --- Better Auth -------------------------------------------------------------------
 
 app.on(['GET', 'POST'], '/api/auth/*', async (c) => {
+  const resetRequest = c.req.method === 'POST' && c.req.path.includes('/request-password-reset');
   if (c.req.method === 'POST' && /\/(sign-in|sign-up|request-password-reset)/.test(c.req.path)) {
     await rateLimit(c, 'auth');
     // Checked before looking at the address, so an outage reads the same with and without an account.
-    if (c.req.path.includes('/request-password-reset') && !(await emailAvailable(c.env)))
+    if (resetRequest && !(await emailAvailable(c.env)))
       throw new ApiError(
         503,
         'email_unavailable',
@@ -88,7 +89,17 @@ app.on(['GET', 'POST'], '/api/auth/*', async (c) => {
         'This instance cannot send email right now',
       );
   }
-  return getAuth(c.env, new URL(c.req.url).origin).handler(c.req.raw);
+  const response = await getAuth(c.env, new URL(c.req.url).origin).handler(c.req.raw);
+  if (resetRequest && response.status >= 500) {
+    // Only existing accounts get a token stored, so a failed write must not
+    // answer differently: reply like Better Auth does for unknown addresses.
+    console.error('password reset request failed', c.get('requestId'));
+    return c.json({
+      status: true,
+      message: 'If this email exists in our system, check your email for the reset link',
+    });
+  }
+  return response;
 });
 
 // --- API v1 ------------------------------------------------------------------------

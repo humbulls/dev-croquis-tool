@@ -79,6 +79,23 @@ describe('requesting a password reset by email', () => {
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/owner@example\.com|reset-password\//);
   });
 
+  it('does not reveal the account when the reset token cannot be stored', async () => {
+    await env.DB.exec(
+      "CREATE TRIGGER reset_fails BEFORE INSERT ON verifications BEGIN SELECT RAISE(ABORT, 'full'); END",
+    );
+    try {
+      const known = await requestReset(OWNER_EMAIL);
+      const unknown = await requestReset('nobody@example.com');
+      expect(emails).not.toHaveBeenCalled();
+      expect(log).toHaveBeenCalledWith('password reset request failed', expect.any(String));
+      expect(known.status).toBe(200);
+      expect(unknown.status).toBe(known.status);
+      expect(await json(unknown)).toEqual(await json(known));
+    } finally {
+      await env.DB.exec('DROP TRIGGER reset_fails');
+    }
+  });
+
   it('does not wait for the provider, so timing does not reveal the account', async () => {
     let finish: (response: Response) => void = () => {};
     emails.mockReturnValue(
