@@ -83,11 +83,11 @@ const en = {
   'auth.passwordHint': 'At least 8 characters.',
   'auth.forgot': 'Forgot password?',
   'auth.forgotTitle': 'Reset your password',
-  'auth.forgotIntro': 'Enter your email and we’ll send you a link to choose a new password.',
+  'auth.forgotIntro': 'Enter your email to request a link for choosing a new password.',
   'auth.forgotNoEmail':
     'This instance cannot send email. Ask your instance operator for a reset link.',
   'auth.forgotSent':
-    'Request received. If an account exists for that address, we’ll email it a reset link. If nothing arrives within a few minutes, check your spam folder, try again later or ask your instance operator for a link.',
+    'Request received. To protect accounts, this page can’t say whether the address is registered or whether an email went out. If no reset link arrives within a few minutes, check your spam folder, try again later or ask your instance operator for a link.',
   'auth.forgotFailed':
     'We can’t send reset links right now. Try again later or ask your instance operator for a link.',
   'auth.sendLink': 'Send reset link',
@@ -526,11 +526,11 @@ const ja: Record<MessageKey, string> = {
   'auth.forgot': 'パスワードをお忘れですか？',
   'auth.forgotTitle': 'パスワードの再設定',
   'auth.forgotIntro':
-    'メールアドレスを入力すると、新しいパスワードを設定するリンクをお送りします。',
+    'メールアドレスを入力して、パスワードの再設定リンクをリクエストしてください。',
   'auth.forgotNoEmail':
     'このインスタンスはメールを送信できません。インスタンスの運用者に再設定リンクを発行してもらってください。',
   'auth.forgotSent':
-    '受け付けました。アカウントが存在する場合は、再設定リンクをメールでお送りします。数分たっても届かないときは、迷惑メールフォルダを確認し、時間をおいてもう一度試すか、インスタンスの運用者にリンクの発行を依頼してください。',
+    'リクエストを受け付けました。アカウント保護のため、登録の有無や、メールを送信できたかどうかは、この画面ではお伝えできません。数分たっても再設定リンクが届かないときは、迷惑メールフォルダを確認し、時間をおいてもう一度試すか、インスタンスの運用者にリンクの発行を依頼してください。',
   'auth.forgotFailed':
     '現在、再設定リンクを送信できません。時間をおいてもう一度試すか、インスタンスの運用者にリンクの発行を依頼してください。',
   'auth.sendLink': '再設定リンクを送る',

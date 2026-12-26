@@ -52,8 +52,12 @@ describe('ForgotPasswordPage', () => {
 
     fireEvent.submit(form);
     // Never claims a mail went out: the server does not reveal that.
-    const notice = await screen.findByText(/Request received\. If an account exists/);
-    expect(notice.textContent).toMatch(/If nothing arrives .*ask your instance operator/);
+    const notice = await screen.findByText(/Request received/);
+    expect(notice.textContent).toMatch(
+      /can’t say whether .* registered or whether an email went out/,
+    );
+    expect(notice.textContent).toMatch(/If no reset link arrives .*ask your instance operator/);
+    expect(document.body.textContent).not.toMatch(/we’ll (send|email)/);
     expect(screen.queryByText(/can’t send reset links right now/)).toBeNull();
   });
 
