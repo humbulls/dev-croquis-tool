@@ -26,7 +26,7 @@ Tag managers can set `window.CroquisWidget = { ingestKey, apiUrl, lang, buildId 
 | Mode | Who sees the widget | Identity |
 |---|---|---|
 | **Activated** (default) | Only people who open the site through a review link (`https://your-site/?croquis=<slug>`). The session is remembered on that site. | Named reviewer, verified |
-| **Always** | Every visitor | Optional name, marked unverified; add Turnstile to deter bots |
+| **Always** | Every visitor | Optional name, marked unverified |
 | **Off** | Nobody | — |
 
 Copy a site link from **Share & review → More → Copy site link**.
@@ -55,6 +55,8 @@ Copy a site link from **Share & review → More → Copy site link**.
 <div data-croquis-mask>…</div>               <!-- blanked in screenshots -->
 <section data-croquis-ignore>…</section>     <!-- cannot be selected for comments -->
 ```
+
+These attributes do not filter the context above: a comment on a surrounding element can still include the text and `outerHTML` of a masked or ignored region. Don't embed the widget on pages that render secrets into the DOM.
 
 ## Single-page apps
 

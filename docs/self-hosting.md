@@ -30,7 +30,12 @@ npx wrangler secret put ADMIN_TOKEN
 pnpm run deploy                          # applies migrations, then deploys
 ```
 
-Keep your real `database_id` out of your fork's history by copying `wrangler.jsonc` to `wrangler.prod.jsonc` (git-ignored) and deploying with `-c wrangler.prod.jsonc`.
+Keep your real `database_id` out of your fork's history by copying `wrangler.jsonc` to `wrangler.prod.jsonc` (git-ignored) and passing it to both steps (`pnpm run deploy -c …` would only reach the second one):
+
+```bash
+npx wrangler d1 migrations apply DB -c wrangler.prod.jsonc --remote
+npx wrangler deploy -c wrangler.prod.jsonc
+```
 
 ## Configuration
 
@@ -49,7 +54,7 @@ Variables go in `wrangler.jsonc` → `vars`; secrets via `wrangler secret put`.
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | secret | — | Use a hosted model instead of Workers AI |
 | `RESEND_API_KEY`, `EMAIL_FROM` | secret / var | — | Send invitations and password resets by email |
 | `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET` | secret | — | Social sign-in (callback: `<PUBLIC_URL>/api/auth/callback/<provider>`) |
-| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | var / secret | — | Require a Turnstile challenge for anonymous widget feedback |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | var / secret | — | Require a Turnstile token for anonymous feedback. The bundled widget does not send one yet, so enabling this rejects its anonymous comments (403); use it only with a custom client |
 | `EDITION` | var | `self-hosted` | `cloud` enables per-plan quotas |
 
 Bindings in `wrangler.jsonc`: `DB` (D1), `BUCKET` (R2), `ASSETS` (dashboard build), `AI` (Workers AI), `PUBLIC_RATE_LIMITER` (rate limiting) and a cron trigger for webhook retries and cleanup.
@@ -61,6 +66,8 @@ Add a custom domain to the Worker in the Cloudflare dashboard, then set `PUBLIC_
 ## Upgrading
 
 Pull the new version (or sync your fork) and deploy again — `pnpm run deploy` applies pending migrations first. Migrations are forward-only and preserve data; v0 installs are upgraded in place (projects move into a default workspace that `/setup` claims, project tokens keep working as API keys).
+
+Coming from v0, carry your existing resources over to the new root `wrangler.jsonc` before deploying: your `database_id`, and the R2 `bucket_name` you already use. The v0 guide created `croquis-screenshots`, while the new default is `croquis-attachments`; with the wrong bucket, existing screenshots are not found.
 
 Read the release notes before upgrading across a major version.
 

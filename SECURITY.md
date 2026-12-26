@@ -18,7 +18,7 @@ Croquis holds unreleased client work and accepts input from people outside the t
 | Tenancy | reading another workspace's data | every query is scoped through the resource's workspace in one statement with the caller's membership; invisible resources return 404 (no id probing); tests cover cross-tenant access |
 | API keys | leaked or over-privileged keys | `crq_` keys stored as SHA-256, shown once, optional project limit and scopes, expiry, immediate revocation, `last_used_at` |
 | Cookie sessions | CSRF | SameSite=Lax cookies plus an Origin check on every cookie-authenticated write; cross-origin callers must use API keys |
-| Widget ingest key | spam, abuse, forged origins | the key is public but write-only; registered origins are enforced on the `Origin` header and the page URL; `activated` mode requires a share session; optional Cloudflare Turnstile for anonymous feedback; per-IP rate limits; per-plan daily quotas on Croquis Cloud |
+| Widget ingest key | spam, abuse, forged origins | the key is public but write-only; registered origins are enforced on the `Origin` header and the page URL; `activated` mode requires a share session; optional Cloudflare Turnstile check on the API for custom clients (the bundled widget does not send a token yet); per-IP rate limits; per-plan daily quotas on Croquis Cloud |
 | Pins and threads on a client site | reading feedback with the public key | reading requires a share session token; internal notes, emails, assignees and environment details are never returned to guests |
 | Share links | brute-forcing passwords, stale links | PBKDF2 passwords, rate-limited per link and IP; sessions are HMAC-signed and re-validated against the link on every request, so revocation and expiry take effect immediately |
 | Screenshots and logs | public exposure, sensitive fields | stored in a private R2 bucket and served only through authorised routes; the widget blanks `input[type=password]` and `[data-croquis-mask]` elements in screenshots; captured network logs drop query strings and never include bodies |
@@ -33,7 +33,7 @@ Croquis holds unreleased client work and accepts input from people outside the t
 - Set `PUBLIC_URL` to your instance's origin so links in emails, Slack and issues are correct.
 - Register the origins of the sites you review; with none registered the widget accepts any origin.
 - Keep `SIGNUP_MODE=invite` unless you run a public service.
-- The widget sends element text and a trimmed `outerHTML` as context. Mark sensitive regions with `data-croquis-mask` or `data-croquis-ignore`.
+- The widget sends element text and a trimmed `outerHTML` as context. `data-croquis-mask` only blanks a region in screenshots, and `data-croquis-ignore` only stops elements inside it from being selected; neither removes the region's text or HTML from the context of a comment on a surrounding element. Don't embed the widget on pages that render secrets into the DOM.
 
 ## Known limitations
 
