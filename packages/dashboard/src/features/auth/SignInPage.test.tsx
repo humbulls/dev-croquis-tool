@@ -47,15 +47,13 @@ describe('social sign-in', () => {
   });
 
   it('shows the rate limit and clears it on the next attempt', async () => {
-    fetchMock.mockResolvedValueOnce(
-      respond(429, { code: 'rate_limited', detail: 'Too many requests — slow down' }),
-    );
+    fetchMock.mockResolvedValueOnce(respond(429, { code: 'rate_limited' }));
     fetchMock.mockReturnValueOnce(new Promise(() => {}));
     const button = screen.getByRole('button', { name: /GitHub/ });
     fireEvent.click(button);
-    expect(await screen.findByText('Too many requests — slow down')).toBeTruthy();
+    expect(await screen.findByText(/Too many attempts/)).toBeTruthy();
 
     fireEvent.click(button);
-    await waitFor(() => expect(screen.queryByText(/Too many requests/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/Too many attempts/)).toBeNull());
   });
 });

@@ -27,7 +27,12 @@ function SocialButtons({
     try {
       await signInSocial(provider, `${location.origin}${next}`);
     } catch (err) {
-      onError((err instanceof AuthError && err.message) || t('common.unknownError'));
+      const limited = err instanceof AuthError && err.code === 'rate_limited';
+      onError(
+        limited
+          ? t('auth.rateLimited')
+          : (err instanceof AuthError && err.message) || t('common.unknownError'),
+      );
     }
   };
   return (
