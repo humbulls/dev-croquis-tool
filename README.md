@@ -6,7 +6,7 @@
 
 Open-source website review for agencies and product teams. Self-hosted on Cloudflare in one click.
 
-[![CI](https://github.com/humbulls/croquis/actions/workflows/ci.yml/badge.svg)](https://github.com/humbulls/croquis/actions/workflows/ci.yml)
+[![CI](https://github.com/humbulls/dev-croquis-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/humbulls/dev-croquis-tool/actions/workflows/ci.yml)
 [![License: AGPL-3.0 / MIT](https://img.shields.io/badge/license-AGPL--3.0%20%2F%20MIT-blue)](#license)
 [![OpenAPI 3.1](https://img.shields.io/badge/API-OpenAPI%203.1-6a5adf)](docs/api.md)
 [![MCP](https://img.shields.io/badge/MCP-25%20tools-6a5adf)](docs/mcp.md)
@@ -56,7 +56,7 @@ flowchart LR
 
 ## Deploy in one click
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/humbulls/croquis)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/humbulls/dev-croquis-tool)
 
 1. The button copies the repository to your GitHub account, provisions the D1 database and R2 bucket, and asks for two secrets: `AUTH_SECRET` (`openssl rand -hex 32`) and `ADMIN_TOKEN` (your operator password).
 2. Open the deployed URL, enter the `ADMIN_TOKEN` and create the owner account.
@@ -88,7 +88,7 @@ Or run it locally in any MCP client:
   "env": { "CROQUIS_URL": "https://croquis.example.com", "CROQUIS_API_KEY": "crq_…" } } } }
 ```
 
-Then ask: *"Fix the open feedback on the Northwind project."* The built-in `fix-open-feedback` prompt walks the agent through reading each comment's selector and screenshot, changing the code and calling `croquis_report_fix` with the commit — which moves the comment to *in review* for the client to confirm. See the [MCP guide](docs/mcp.md).
+Then ask: *"Fix the open feedback on the Northwind project."* The built-in `fix-open-feedback` prompt walks the agent through finding each comment's element from its page URL and selector, changing the code and calling `croquis_report_fix` with the commit — which moves the comment to *in review* for the client to confirm. See the [MCP guide](docs/mcp.md).
 
 ## API
 

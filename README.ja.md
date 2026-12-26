@@ -36,7 +36,7 @@ Web 制作のフィードバックは、サイトマップはスプレッドシ�
 
 ## ワンクリックでデプロイ
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/humbulls/croquis)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/humbulls/dev-croquis-tool)
 
 1. ボタンを押すと、リポジトリがあなたの GitHub にコピーされ、D1 と R2 が自動で作られます。入力するのは 2 つのシークレットだけ：`AUTH_SECRET`（`openssl rand -hex 32` で生成）と `ADMIN_TOKEN`（インスタンスの管理用パスワード）。
 2. デプロイされた URL を開き、`ADMIN_TOKEN` を入力してオーナーアカウントを作成。
@@ -61,7 +61,7 @@ claude mcp add --transport http croquis https://croquis.example.com/mcp \
   --header "Authorization: Bearer crq_…"
 ```
 
-「Northwind プロジェクトの未対応フィードバックを直して」と頼むと、組み込みプロンプト `fix-open-feedback` に沿って、各コメントのセレクタやスクリーンショットを読み、コードを修正し、`croquis_report_fix` でコミットを報告します。コメントは「確認待ち」になり、クライアントが確認できます。詳しくは [MCP ガイド](docs/mcp.md)。
+「Northwind プロジェクトの未対応フィードバックを直して」と頼むと、組み込みプロンプト `fix-open-feedback` に沿って、各コメントのページ URL とセレクタから該当箇所を探し、コードを修正し、`croquis_report_fix` でコミットを報告します。コメントは「確認待ち」になり、クライアントが確認できます。詳しくは [MCP ガイド](docs/mcp.md)。
 
 ## ドキュメント
 

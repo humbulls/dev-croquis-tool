@@ -35,9 +35,9 @@
   "sideEffects": false,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/humbulls/croquis.git",
+    "url": "git+https://github.com/humbulls/dev-croquis-tool.git",
     "directory": "packages/shared"
   },
-  "homepage": "https://github.com/humbulls/croquis#readme",
-  "bugs": "https://github.com/humbulls/croquis/issues"
+  "homepage": "https://github.com/humbulls/dev-croquis-tool#readme",
+  "bugs": "https://github.com/humbulls/dev-croquis-tool/issues"
 }

@@ -41,7 +41,7 @@ This works in Cursor, Claude Desktop, VS Code and other stdio clients.
 | Feedback | `croquis_list_feedback`, `croquis_get_feedback`, `croquis_create_feedback`, `croquis_triage_feedback`, `croquis_reply`, `croquis_report_fix`, `croquis_list_labels`, `croquis_export_project` |
 | AI | `croquis_ai_digest`, `croquis_ai_copy_check`, `croquis_ai_draft_sitemap`, `croquis_ai_draft_content` |
 
-Tools return Markdown for models: every comment comes with its id, page URL, CSS selector, element text, viewport and browser, the suggested text change and the thread. Destructive tools are annotated so clients can ask for confirmation.
+Tools return Markdown for models: every comment comes with its id, page URL, CSS selector, element text, viewport and browser, and the suggested text change. `croquis_get_feedback` adds the replies and the URLs of the attachments (screenshot, console and network logs), which are downloaded with the same API key. Destructive tools are annotated so clients can ask for confirmation.
 
 ## Prompts
 
@@ -52,10 +52,11 @@ Tools return Markdown for models: every comment comes with its id, page URL, CSS
 
 ## The fix loop
 
-1. `croquis_list_feedback` — open items with selectors and screenshots.
-2. The agent finds the element in the code and changes it.
-3. `croquis_report_fix { comment_id, commit_sha, pr_url?, deploy_url?, note }` — the comment moves to **in review** with a reply summarising the fix; webhooks and Slack are notified.
-4. The reviewer confirms on the site or in the share viewer, and the team resolves it.
+1. `croquis_list_feedback` — open items with page URLs and selectors.
+2. `croquis_get_feedback { comment_id }` — the replies and attachment URLs of one item, when the list is not enough.
+3. The agent finds the element in the code and changes it.
+4. `croquis_report_fix { comment_id, commit_sha, pr_url?, deploy_url?, note }` — the comment moves to **in review** with a reply summarising the fix; webhooks and Slack are notified.
+5. The reviewer confirms on the site or in the share viewer, and the team resolves it.
 
 ## Safety
 

@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thanks for taking the time to report a bug. Please search existing issues first.
-        **Security issues must not be reported here** — see [SECURITY.md](https://github.com/humbulls/croquis/blob/main/SECURITY.md).
+        **Security issues must not be reported here** — see [SECURITY.md](https://github.com/humbulls/dev-croquis-tool/blob/main/SECURITY.md).
   - type: dropdown
     id: area
     attributes:

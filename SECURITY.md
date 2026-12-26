@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please **do not** open a public issue. Report privately through [GitHub Security Advisories](https://github.com/humbulls/croquis/security/advisories/new) with reproduction steps and impact. We acknowledge within three working days, keep you informed, and credit you in the release notes unless you prefer otherwise.
+Please **do not** open a public issue. Report privately through [GitHub Security Advisories](https://github.com/humbulls/dev-croquis-tool/security/advisories/new) with reproduction steps and impact. We acknowledge within three working days, keep you informed, and credit you in the release notes unless you prefer otherwise.
 
 Supported versions: the latest minor release. Security fixes are released as patch versions.
 

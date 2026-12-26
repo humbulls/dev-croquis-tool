@@ -4,7 +4,7 @@ Croquis runs as one Cloudflare Worker with a D1 database and an R2 bucket. The W
 
 ## Option A — Deploy to Cloudflare button
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/humbulls/croquis)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/humbulls/dev-croquis-tool)
 
 The button forks the repository into your GitHub account, provisions D1 and R2, sets up Workers Builds (every push to `main` redeploys) and prompts for:
 
@@ -18,7 +18,7 @@ The build runs `pnpm build`; the deploy step applies D1 migrations and deploys t
 ## Option B — Wrangler CLI
 
 ```bash
-git clone https://github.com/humbulls/croquis && cd croquis
+git clone https://github.com/humbulls/dev-croquis-tool && cd dev-croquis-tool
 pnpm install && pnpm build
 
 npx wrangler login
@@ -69,7 +69,7 @@ Pull the new version (or sync your fork) and deploy again — `pnpm run deploy` 
 
 Coming from v0, carry your existing resources over to the new root `wrangler.jsonc` before deploying: your `database_id`, and the R2 `bucket_name` you already use. The v0 guide created `croquis-screenshots`, while the new default is `croquis-attachments`; with the wrong bucket, existing screenshots are not found.
 
-v1 also needs `AUTH_SECRET`, which v0 did not have, and a fresh build of the dashboard and widget. Secrets belong to a Worker name: the v0 Worker was called `croquis-api` and the new default is `croquis`, so set `ADMIN_TOKEN` again unless you keep the old `name` in `wrangler.jsonc`. Keeping it also keeps the `workers.dev` URL your widget snippets point at.
+v1 also needs `AUTH_SECRET`, which v0 did not have, and a fresh build of the dashboard and widget. Secrets belong to a Worker name: the v0 Worker was called `croquis-api` and the new default is `croquis`, so set `ADMIN_TOKEN` again unless you keep the old `name` in `wrangler.jsonc`.
 
 ```bash
 pnpm install && pnpm build
@@ -77,6 +77,14 @@ npx wrangler secret put AUTH_SECRET      # openssl rand -hex 32
 npx wrangler secret put ADMIN_TOKEN      # only if the Worker name changed
 pnpm run deploy
 ```
+
+Then replace the embed on every reviewed site. The v0 script (`croquis-widget.js`, hosted separately) posts to `/ingest/comments`, which v1 no longer has, so its comments are lost until you switch to the script the Worker serves. Existing ingest keys stay valid, and migrated projects keep the widget visible to every visitor:
+
+```html
+<script src="https://<your Worker>/widget.js" data-croquis-key="ing_…" defer></script>
+```
+
+The Worker now serves the dashboard too, so a separately hosted v0 dashboard can be retired.
 
 Read the release notes before upgrading across a major version.
 
@@ -94,5 +102,5 @@ For offline copies, `npx wrangler d1 export croquis --remote --output backup.sql
 ## Operations
 
 - **Password resets without email:** `curl -X POST https://croquis.example.com/api/v1/admin/password-reset-links -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' -d '{"email":"someone@example.com"}'` returns a one-hour link.
-- **Logs:** Workers observability is enabled; every error response carries a `request_id`, and unexpected errors (500) are logged with it. Per-request logs are off because password-reset links carry their token in the URL — keep `observability` as it is in `wrangler.jsonc` if you use your own config. If a reset email cannot be delivered, the log says `password reset email could not be delivered`; the person asking sees the same message as everyone else.
+- **Logs:** Workers observability is enabled; every error response carries a `request_id`, and unexpected errors (500) are logged with it. Per-request logs are off because password-reset links carry their token in the URL — keep `observability` as it is in `wrangler.jsonc` if you use your own config. If the mail provider is down or rejects the API key, every reset request gets the same error (`503 email_unavailable`). If it refuses a single email, only the log says so (`password reset email could not be delivered`), because telling the person asking would reveal that the account exists.
 - **Webhook retries** run every five minutes; dead deliveries can be retried from project settings.

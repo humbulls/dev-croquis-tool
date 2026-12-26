@@ -90,9 +90,11 @@ Payload:
   "timestamp": "2026-09-25T12:00:00.000Z",
   "project_id": "…",
   "actor": { "type": "guest", "id": "…", "name": "Aiko Tanaka" },
-  "data": { "number": 12, "kind": "bug", "body": "…", "page_url": "…", "page_path": "/pricing" }
+  "data": { "kind": "bug", "body": "…", "page_url": "…", "page_path": "/pricing" }
 }
 ```
+
+`body` is cut at 500 characters. `comment.created` has no `number`, because the number is assigned while the comment is saved; later comment events (`comment.status_changed`, `comment.assigned`, …) include `data.number`.
 
 Deliveries follow [Standard Webhooks](https://www.standardwebhooks.com): verify the `webhook-signature` header (HMAC-SHA256 of `${webhook-id}.${webhook-timestamp}.${body}` with the base64 part of your `whsec_` secret) using any Standard Webhooks library, and de-duplicate by `webhook-id`. Failed deliveries are retried after 1 min, 5 min, 30 min, 2 h, 5 h, 10 h and 10 h; `410 Gone` disables the endpoint.
 
@@ -104,4 +106,4 @@ const event = new Webhook(process.env.CROQUIS_WEBHOOK_SECRET!).verify(rawBody, h
 
 ## Rate limits
 
-Public endpoints (widget, share links, sign-in) are rate limited per client IP. Authenticated endpoints are bounded by Cloudflare's platform limits. `429` responses include `Retry-After`.
+Public endpoints (widget, share links, sign-in) are rate limited per client IP. Authenticated endpoints are bounded by Cloudflare's platform limits. `429` responses include `Retry-After` (`X-Retry-After` when Better Auth's own limiter on `/api/auth` answers).
