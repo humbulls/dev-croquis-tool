@@ -1,0 +1,61 @@
+# Curation for the Croquis ER diagram (see docs/data-model/README.md).
+# Source of truth: packages/api/migrations/*.sql. Regenerate after every migration.
+title: Croquis data model (Cloudflare D1)
+level: physical
+groups:
+  - {id: identity, label: "Identity (Better Auth)"}
+  - {id: tenancy, label: "Workspaces and access"}
+  - {id: production, label: "Production: sitemap and content"}
+  - {id: review, label: "Review: feedback, sharing, approvals"}
+  - {id: platform, label: "Platform: events, webhooks, integrations, AI"}
+assign_groups:
+  users: identity
+  sessions: identity
+  accounts: identity
+  verifications: identity
+  workspaces: tenancy
+  workspace_members: tenancy
+  workspace_invitations: tenancy
+  api_keys: tenancy
+  projects: production
+  project_origins: production
+  pages: production
+  page_path_aliases: production
+  content_blocks: production
+  comments: review
+  comment_replies: review
+  attachments: review
+  labels: review
+  comment_labels: review
+  comment_translations: review
+  guest_reviewers: review
+  share_links: review
+  review_rounds: review
+  page_approvals: review
+  activity_events: platform
+  webhook_endpoints: platform
+  webhook_deliveries: platform
+  integrations: platform
+  external_links: platform
+  ai_runs: platform
+entity_patch:
+  users: {comment: "Better Auth user; dates are ISO-8601 text"}
+  workspaces: {comment: "tenant boundary; every project belongs to one"}
+  api_keys: {comment: "SHA-256 of a crq_ key; optional project scope and scopes JSON"}
+  projects: {comment: "one website under review; ingest_key is public and write-only"}
+  pages: {comment: "sitemap node = content row = review target; path may be a pattern (/blog/:slug)"}
+  comments: {comment: "feedback item: multi-anchor pin, environment, text suggestion, agent fix loop"}
+  guest_reviewers: {comment: "client identity from a share link session (no account)"}
+  share_links: {comment: "sign-up-free review link; password hashed with PBKDF2"}
+  activity_events: {comment: "append-only log written in the same batch as each change (outbox)"}
+  webhook_deliveries: {comment: "one row per endpoint × event; retried by the cron trigger"}
+  integrations: {comment: "GitHub / Linear / Slack; secret_ciphertext is AES-GCM"}
+  ai_runs: {comment: "every AI call with provider, model, tokens and errors"}
+column_patch:
+  comments.status: {enum: [open, in_progress, in_review, resolved, wont_fix]}
+  comments.priority: {enum: [none, low, medium, high, urgent]}
+  comments.kind: {enum: [feedback, bug, text_edit, typo, question]}
+  comments.source: {enum: [widget, share, dashboard, api, mcp, ai]}
+  workspace_members.role: {enum: [owner, admin, member]}
+  pages.status: {enum: [todo, in_progress, review, done]}
+  projects.widget_mode: {enum: [activated, always, "off"]}

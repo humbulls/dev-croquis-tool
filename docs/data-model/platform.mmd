@@ -1,0 +1,80 @@
+---
+title: Croquis data model (Cloudflare D1)
+---
+erDiagram
+    activity_events {
+        text id PK
+        text workspace_id FK "NOT NULL"
+        text project_id FK
+        text actor_type "enum: user|guest|api_key|agent|system; NOT NULL"
+        text actor_id
+        text actor_name
+        text type "NOT NULL"
+        text subject_type "NOT NULL"
+        text subject_id "NOT NULL"
+        text data "NOT NULL; default '{}'"
+        integer created_at "NOT NULL"
+    }
+    webhook_endpoints {
+        text id PK
+        text project_id FK "NOT NULL"
+        text url "NOT NULL"
+        text description "NOT NULL; default ''"
+        text secret "NOT NULL"
+        text event_types "NOT NULL; default '['*']'"
+        integer enabled "enum: 0|1; NOT NULL; default 1"
+        integer failure_count "NOT NULL; default 0"
+        text created_by FK
+        integer created_at "NOT NULL"
+        integer updated_at "NOT NULL"
+    }
+    webhook_deliveries {
+        text id PK
+        text endpoint_id FK "NOT NULL"
+        text event_id FK "NOT NULL"
+        text status "enum: pending|succeeded|failed|dead; NOT NULL; default 'pending'"
+        integer attempt_count "NOT NULL; default 0"
+        integer next_attempt_at
+        integer last_status_code
+        text last_error
+        integer created_at "NOT NULL"
+        integer updated_at "NOT NULL"
+    }
+    integrations {
+        text id PK
+        text project_id FK "NOT NULL"
+        text provider "enum: github|linear|slack; NOT NULL"
+        text config "NOT NULL; default '{}'"
+        text secret_ciphertext
+        integer enabled "enum: 0|1; NOT NULL; default 1"
+        text created_by FK
+        integer created_at "NOT NULL"
+        integer updated_at "NOT NULL"
+    }
+    external_links {
+        text id PK
+        text comment_id FK "NOT NULL"
+        text integration_id FK
+        text provider "NOT NULL"
+        text external_id "NOT NULL"
+        text url "NOT NULL"
+        integer created_at "NOT NULL"
+    }
+    ai_runs {
+        text id PK
+        text workspace_id FK "NOT NULL"
+        text project_id FK
+        text kind "enum: sitemap|content|digest|triage|typo_check|translate|title; NOT NULL"
+        text provider "NOT NULL"
+        text model "NOT NULL"
+        text status "enum: succeeded|failed; NOT NULL"
+        integer input_tokens
+        integer output_tokens
+        integer duration_ms "NOT NULL"
+        text error
+        text actor_id
+        integer created_at "NOT NULL"
+    }
+    webhook_endpoints ||..o{ webhook_deliveries : "endpoint_id"
+    activity_events ||..o{ webhook_deliveries : "event_id"
+    integrations |o..o{ external_links : "integration_id"

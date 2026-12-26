@@ -1,30 +1,42 @@
-# Security Policy
+# Security
 
 ## Reporting a vulnerability
 
-Please **do not** open a public issue for security problems.
-Report privately via GitHub Security Advisories ("Report a vulnerability" on the repo), including reproduction steps and impact.
+Please **do not** open a public issue. Report privately through [GitHub Security Advisories](https://github.com/humbulls/croquis/security/advisories/new) with reproduction steps and impact. We acknowledge within three working days, keep you informed, and credit you in the release notes unless you prefer otherwise.
 
-You can expect an acknowledgement within a few days. Fixes are released as soon as practical; credit is given unless you prefer otherwise.
+Supported versions: the latest minor release. Security fixes are released as patch versions.
 
-## Model
+## Threat model
 
-- **Admin token** (`ADMIN_TOKEN` secret): full control. Keep it in Wrangler secrets / `.dev.vars` (git-ignored). Comparisons are length-safe (digest-then-compare).
-- **Project API token**: shown once at creation, stored only as a SHA-256 hash, scoped to one project.
-- **Share password**: human-chosen, so it is stored as salted **PBKDF2-SHA256 (100k iterations)** with a minimum length of 8.
-- **Ingest key**: public by design, write-only (`POST /ingest/comments`, 8 MB body cap, screenshot size checked before decode) and scoped to one project.
-- **Share link**: read-only projection that never includes keys or hashes.
-- **CORS** is split per surface: `/ingest` and `/share` are `*` (auth is key/password-header based, no cookies); `/projects` can be pinned to `DASHBOARD_ORIGIN`.
-- **Screenshots** are served through the authenticated Worker route, never from a public bucket, and are deleted together with their comment/project.
+Croquis holds unreleased client work and accepts input from people outside the team. The table lists what we defend against and how.
 
-## Known limitations (self-hosters should be aware)
+| Asset / surface | Threat | Mitigation |
+|---|---|---|
+| Accounts | credential stuffing, weak passwords | Better Auth sessions (HttpOnly, SameSite=Lax), PBKDF2-SHA256 password hashes, minimum length 8, rate-limited sign-in / sign-up (Workers Rate Limiting) |
+| First run | someone claiming a fresh deployment | `/setup` requires the operator's `ADMIN_TOKEN` and only works while no user exists |
+| Sign-up | strangers joining an instance | invite-only by default (`SIGNUP_MODE=invite`); invitations are single-use, expire in 7 days and are bound to an email address |
+| Tenancy | reading another workspace's data | every query is scoped through the resource's workspace in one statement with the caller's membership; invisible resources return 404 (no id probing); tests cover cross-tenant access |
+| API keys | leaked or over-privileged keys | `crq_` keys stored as SHA-256, shown once, optional project limit and scopes, expiry, immediate revocation, `last_used_at` |
+| Cookie sessions | CSRF | SameSite=Lax cookies plus an Origin check on every cookie-authenticated write; cross-origin callers must use API keys |
+| Widget ingest key | spam, abuse, forged origins | the key is public but write-only; registered origins are enforced on the `Origin` header and the page URL; `activated` mode requires a share session; optional Cloudflare Turnstile for anonymous feedback; per-IP rate limits; per-plan daily quotas on Croquis Cloud |
+| Pins and threads on a client site | reading feedback with the public key | reading requires a share session token; internal notes, emails, assignees and environment details are never returned to guests |
+| Share links | brute-forcing passwords, stale links | PBKDF2 passwords, rate-limited per link and IP; sessions are HMAC-signed and re-validated against the link on every request, so revocation and expiry take effect immediately |
+| Screenshots and logs | public exposure, sensitive fields | stored in a private R2 bucket and served only through authorised routes; the widget blanks `input[type=password]` and `[data-croquis-mask]` elements in screenshots; captured network logs drop query strings and never include bodies |
+| AI agents | prompt injection through feedback | comments record whether the author is verified; every agent-facing output fences reviewer text as untrusted data ([ADR 0007](docs/adr/0007-untrusted-feedback-for-agents.md)); AI features use schema-validated structured output |
+| Webhooks | forged deliveries, SSRF | Standard Webhooks HMAC signatures with per-endpoint secrets; HTTPS-only endpoints, redirects not followed, 10 s timeouts; Workers cannot reach private networks |
+| Integration tokens | database leaks | GitHub / Linear tokens and Slack webhook URLs are encrypted with AES-256-GCM (`ENCRYPTION_KEY`, or a key derived from `AUTH_SECRET`) and never returned by the API |
+| Supply chain | compromised dependencies | lockfile-pinned installs, Dependabot updates, minimal runtime dependencies in the embeddable packages |
 
-- **No rate limiting yet** on the public ingest/share endpoints — for exposed deployments, add a Cloudflare WAF rate rule or the Workers rate-limit binding in front. (Roadmap.)
-- **Dashboard stores the admin token in `localStorage`** — a single-operator convenience. Treat the dashboard origin as sensitive; a rotation endpoint is on the roadmap.
-- **Widget captures element `outerHTML`/attributes** for context. Don't embed it on pages that render secrets into the DOM, or strip those fields in a fork if needed.
-- **List endpoints are not paginated yet** — practical for review-sized projects; pagination is on the roadmap.
+## Operating a self-hosted instance
 
-## Hardening notes for self-hosters
+- Generate `AUTH_SECRET` with `openssl rand -hex 32` and keep `ADMIN_TOKEN` in Wrangler secrets. Rotating `AUTH_SECRET` signs everyone out and invalidates share sessions; set a dedicated `ENCRYPTION_KEY` first if you plan to rotate it, or reconnect integrations afterwards.
+- Set `PUBLIC_URL` to your instance's origin so links in emails, Slack and issues are correct.
+- Register the origins of the sites you review; with none registered the widget accepts any origin.
+- Keep `SIGNUP_MODE=invite` unless you run a public service.
+- The widget sends element text and a trimmed `outerHTML` as context. Mark sensitive regions with `data-croquis-mask` or `data-croquis-ignore`.
 
-- Set `DASHBOARD_ORIGIN` to your dashboard origin in production (this no longer affects the widget/share surfaces).
-- Rotate the ingest key by recreating the project if it leaks into unwanted hands (rotation endpoint on the roadmap).
+## Known limitations
+
+- Remote MCP authenticates with API keys; OAuth for MCP clients is planned.
+- Better Auth's cookie cache means a revoked session can remain valid for up to five minutes.
+- Email is optional: without `RESEND_API_KEY` invitation links are copied by hand and the instance operator issues password-reset links (`POST /api/v1/admin/password-reset-links` with `ADMIN_TOKEN`).

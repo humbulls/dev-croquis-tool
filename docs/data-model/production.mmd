@@ -1,0 +1,59 @@
+---
+title: Croquis data model (Cloudflare D1)
+---
+erDiagram
+    projects {
+        text id PK
+        text workspace_id FK "NOT NULL"
+        text name "NOT NULL"
+        text slug "NOT NULL"
+        text description "NOT NULL; default ''"
+        text ingest_key UK "NOT NULL"
+        text widget_mode "enum: activated|always|off; NOT NULL; default 'activated'"
+        integer created_at "NOT NULL"
+        integer updated_at "NOT NULL"
+    }
+    pages {
+        text id PK
+        text project_id FK "NOT NULL"
+        text parent_id FK
+        text path "NOT NULL"
+        text title "NOT NULL; default ''"
+        text purpose "NOT NULL; default ''"
+        text audience "NOT NULL; default ''"
+        text status "enum: todo|in_progress|review|done; NOT NULL; default 'todo'"
+        integer sort_index "NOT NULL; default 0"
+        integer created_at "NOT NULL"
+        integer updated_at "NOT NULL"
+    }
+    content_blocks {
+        text id PK
+        text page_id FK "NOT NULL"
+        text type "enum: heading|body|image|cta; NOT NULL"
+        integer position "NOT NULL; default 0"
+        text content "NOT NULL; default ''"
+        integer ai_generated "enum: 0|1; NOT NULL; default 0"
+        integer created_at "NOT NULL"
+        integer updated_at "NOT NULL"
+    }
+    project_origins {
+        text id PK
+        text project_id FK "NOT NULL"
+        text origin "NOT NULL"
+        text base_path "NOT NULL; default '/'"
+        text environment "enum: production|staging|preview|local; NOT NULL; default 'production'"
+        integer created_at "NOT NULL"
+    }
+    page_path_aliases {
+        text id PK
+        text project_id FK "NOT NULL"
+        text page_id FK "NOT NULL"
+        text path "NOT NULL"
+        integer created_at "NOT NULL"
+    }
+    projects ||..o{ pages : "project_id"
+    pages |o..o{ pages : "parent_id"
+    pages ||..o{ content_blocks : "page_id"
+    projects ||..o{ project_origins : "project_id"
+    projects ||..o{ page_path_aliases : "project_id"
+    pages ||..o{ page_path_aliases : "page_id"
