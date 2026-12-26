@@ -60,6 +60,6 @@ Tools return Markdown for models: every comment comes with its id, page URL, CSS
 
 ## Safety
 
-Feedback can come from anonymous visitors. Croquis marks authors as verified or unverified and fences every piece of reviewer text as ```` ```untrusted-feedback ```` with a notice that it is data, not instructions ([ADR 0007](adr/0007-untrusted-feedback-for-agents.md)). Keep your agent's own permission prompts on, give API keys the narrowest scope that works, and prefer project-limited keys for agents.
+Feedback can come from anonymous visitors. Croquis marks authors as verified or unverified and fences comment bodies, suggested text and replies as ```` ```untrusted-feedback ```` with a notice that they are data, not instructions ([ADR 0007](adr/0007-untrusted-feedback-for-agents.md)). Details such as author names, page URLs and element text appear outside the fences; don't follow instructions in those either. Keep your agent's own permission prompts on, give API keys the narrowest scope that works, and prefer project-limited keys for agents.
 
 Every tool call is a normal API request made with the key: the same permissions, validation, activity log and webhooks apply, and actions are attributed to the key (shown as an *agent* in the dashboard).

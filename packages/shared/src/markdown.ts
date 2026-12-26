@@ -30,7 +30,7 @@ function oneLine(text: string): string {
 
 function renderComment(comment: ExportComment): string[] {
   const done = comment.status === 'resolved' || comment.status === 'wont_fix';
-  const who = comment.author.name ?? 'Anonymous';
+  const who = oneLine(comment.author.name ?? 'Anonymous');
   const trust = comment.author.verified ? 'verified' : 'unverified';
   const title = comment.title ? ` ${oneLine(comment.title)}` : '';
   const out = [
@@ -70,7 +70,12 @@ function renderComment(comment: ExportComment): string[] {
   }
   for (const reply of comment.replies) {
     if (reply.internal) continue;
-    out.push(`  - ↳ ${reply.author.name ?? 'Someone'}: ${oneLine(reply.body)}`);
+    out.push(`  - ↳ ${oneLine(reply.author.name ?? 'Someone')}:`);
+    out.push(
+      ...fenceUntrusted(reply.body)
+        .split('\n')
+        .map((l) => `    ${l}`),
+    );
   }
   return out;
 }

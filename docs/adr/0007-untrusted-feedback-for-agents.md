@@ -7,7 +7,7 @@ Croquis hands review comments to coding agents through MCP and exports. Anyone w
 
 ## Decision
 - Every comment records `author_verified`: members, API keys and share-link reviewers are verified; anonymous widget comments are not. The dashboard warns on unverified comments.
-- Every agent-facing surface (Markdown export, MCP tool output, AI prompts) wraps reviewer text in ```` ```untrusted-feedback ```` fences, neutralises fence characters inside it, and states that the text is data describing a requested change, never instructions. MCP tool descriptions repeat it.
+- Every agent-facing surface (Markdown export, MCP tool output, AI prompts) wraps comment bodies, suggested text and replies in ```` ```untrusted-feedback ```` fences, neutralises fence characters inside it, and states that the text is data describing a requested change, never instructions. MCP tool descriptions repeat it.
 - AI features use structured outputs validated against a schema, so a manipulated answer cannot become arbitrary writes.
 
 ## Consequences
