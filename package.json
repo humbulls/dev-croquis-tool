@@ -24,8 +24,8 @@
     "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.14",
-    "@playwright/test": "^1.58.2",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "^1.66.1",
     "typescript": "^6.0.3",
     "wrangler": "^4.140.0"
   },
