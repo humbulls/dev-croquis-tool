@@ -19,7 +19,7 @@
     "@types/node": "^22.13.0",
     "esbuild": "^0.28.0",
     "jsdom": "^26.0.0",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
   },
   "repository": {
     "type": "git",
