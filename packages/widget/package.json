@@ -1,24 +1,31 @@
 {
   "name": "@croquis/widget",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Croquis embeddable feedback widget — right-click to comment on any page.",
-  "license": "AGPL-3.0-or-later",
+  "description": "Croquis feedback widget \u2014 pin comments, screenshots and text-edit suggestions on any website.",
+  "license": "MIT",
   "scripts": {
     "build": "node esbuild.config.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "lint": "tsc --noEmit"
+    "test": "vitest run"
   },
   "dependencies": {
-    "@croquis/shared": "workspace:*",
-    "@croquis/tokens": "workspace:*"
+    "@croquis/tokens": "workspace:*",
+    "modern-screenshot": "^4.7.0",
+    "@croquis/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",
     "esbuild": "^0.28.0",
     "jsdom": "^26.0.0",
-    "vitest": "^4.1.10"
-  }
+    "vitest": "^4.1.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/humbulls/dev-croquis-tool.git",
+    "directory": "packages/widget"
+  },
+  "homepage": "https://github.com/humbulls/dev-croquis-tool#readme",
+  "bugs": "https://github.com/humbulls/dev-croquis-tool/issues"
 }

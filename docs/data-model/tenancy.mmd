@@ -1,0 +1,48 @@
+---
+title: Croquis data model (Cloudflare D1)
+---
+erDiagram
+    workspaces {
+        text id PK
+        text name "NOT NULL"
+        text slug UK "NOT NULL"
+        text plan "enum: free|beta|pro; NOT NULL; default 'free'"
+        integer created_at "NOT NULL"
+        integer updated_at "NOT NULL"
+    }
+    workspace_members {
+        text id PK
+        text workspace_id FK "NOT NULL"
+        text user_id FK "NOT NULL"
+        text role "enum: owner|admin|member; NOT NULL"
+        integer created_at "NOT NULL"
+    }
+    workspace_invitations {
+        text id PK
+        text workspace_id FK "NOT NULL"
+        text email "NOT NULL"
+        text role "enum: admin|member; NOT NULL"
+        text status "enum: pending|accepted|revoked; NOT NULL; default 'pending'"
+        text token_hash UK "NOT NULL"
+        text inviter_id FK
+        integer expires_at "NOT NULL"
+        integer accepted_at
+        integer created_at "NOT NULL"
+    }
+    api_keys {
+        text id PK
+        text workspace_id FK "NOT NULL"
+        text project_id FK
+        text name "NOT NULL"
+        text prefix "NOT NULL"
+        text key_hash UK "NOT NULL"
+        text scopes "NOT NULL; default '['*']'"
+        text created_by FK
+        integer last_used_at
+        integer expires_at
+        integer revoked_at
+        integer created_at "NOT NULL"
+    }
+    workspaces ||..o{ workspace_members : "workspace_id"
+    workspaces ||..o{ workspace_invitations : "workspace_id"
+    workspaces ||..o{ api_keys : "workspace_id"

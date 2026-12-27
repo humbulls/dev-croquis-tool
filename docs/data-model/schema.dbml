@@ -1,0 +1,598 @@
+Project "Croquis data model (Cloudflare D1)" {
+  database_type: 'SQLite'
+  Note: 'sources: packages/api/migrations/0001_init.sql, packages/api/migrations/0002_v1.sql, packages/api/migrations/0003_foreign_key_indexes.sql'
+}
+
+Table users {
+  id text [pk]
+  name text [not null]
+  email text [unique, not null]
+  email_verified integer [not null]
+  image text
+  created_at date [not null]
+  updated_at date [not null]
+  Note: 'Better Auth user; dates are ISO-8601 text'
+}
+
+Table sessions {
+  id text [pk]
+  expires_at date [not null]
+  token text [unique, not null]
+  created_at date [not null]
+  updated_at date [not null]
+  ip_address text
+  user_agent text
+  user_id text [not null]
+  indexes {
+    (user_id) [name: 'sessions_user_id_idx']
+  }
+}
+
+Table accounts {
+  id text [pk]
+  account_id text [not null]
+  provider_id text [not null]
+  user_id text [not null]
+  access_token text
+  refresh_token text
+  id_token text
+  access_token_expires_at date
+  refresh_token_expires_at date
+  scope text
+  password text
+  created_at date [not null]
+  updated_at date [not null]
+  indexes {
+    (user_id) [name: 'accounts_user_id_idx']
+  }
+}
+
+Table verifications {
+  id text [pk]
+  identifier text [not null]
+  value text [not null]
+  expires_at date [not null]
+  created_at date [not null]
+  updated_at date [not null]
+  indexes {
+    (identifier) [name: 'verifications_identifier_idx']
+  }
+}
+
+Table workspaces {
+  id text [pk]
+  name text [not null]
+  slug text [unique, not null]
+  plan text [not null, default: 'free', note: 'enum: free|beta|pro']
+  created_at integer [not null]
+  updated_at integer [not null]
+  Note: 'tenant boundary; every project belongs to one'
+}
+
+Table workspace_members {
+  id text [pk]
+  workspace_id text [not null]
+  user_id text [not null]
+  role text [not null, note: 'enum: owner|admin|member']
+  created_at integer [not null]
+  indexes {
+    (workspace_id, user_id) [unique, name: 'workspace_members_workspace_id_user_id_key']
+    (user_id) [name: 'workspace_members_user_id_idx']
+  }
+}
+
+Table workspace_invitations {
+  id text [pk]
+  workspace_id text [not null]
+  email text [not null]
+  role text [not null, note: 'enum: admin|member']
+  status text [not null, default: 'pending', note: 'enum: pending|accepted|revoked']
+  token_hash text [unique, not null]
+  inviter_id text
+  expires_at integer [not null]
+  accepted_at integer
+  created_at integer [not null]
+  indexes {
+    (workspace_id, status) [name: 'workspace_invitations_workspace_id_idx']
+    (email) [name: 'workspace_invitations_email_idx']
+    (inviter_id) [name: 'workspace_invitations_inviter_id_idx']
+  }
+}
+
+Table projects {
+  id text [pk]
+  workspace_id text [not null]
+  name text [not null]
+  slug text [not null]
+  description text [not null, default: '']
+  ingest_key text [unique, not null]
+  widget_mode text [not null, default: 'activated', note: 'enum: activated|always|off']
+  created_at integer [not null]
+  updated_at integer [not null]
+  indexes {
+    (workspace_id, slug) [unique, name: 'projects_v1_workspace_id_slug_key']
+  }
+  Note: 'one website under review; ingest_key is public and write-only'
+}
+
+Table api_keys {
+  id text [pk]
+  workspace_id text [not null]
+  project_id text
+  name text [not null]
+  prefix text [not null]
+  key_hash text [unique, not null]
+  scopes text [not null, default: '["*"]']
+  created_by text
+  last_used_at integer
+  expires_at integer
+  revoked_at integer
+  created_at integer [not null]
+  indexes {
+    (workspace_id) [name: 'api_keys_workspace_id_idx']
+    (project_id) [name: 'api_keys_project_id_idx']
+    (created_by) [name: 'api_keys_created_by_idx']
+  }
+  Note: 'SHA-256 of a crq_ key; optional project scope and scopes JSON'
+}
+
+Table share_links {
+  id text [pk]
+  project_id text [not null]
+  slug text [unique, not null]
+  label text [not null, default: '']
+  password_hash text
+  allow_comments integer [not null, default: 1, note: 'enum: 0|1']
+  allow_approvals integer [not null, default: 1, note: 'enum: 0|1']
+  expires_at integer
+  revoked_at integer
+  created_by text
+  last_viewed_at integer
+  created_at integer [not null]
+  indexes {
+    (project_id) [name: 'share_links_project_id_idx']
+    (created_by) [name: 'share_links_created_by_idx']
+  }
+  Note: 'sign-up-free review link; password hashed with PBKDF2'
+}
+
+Table guest_reviewers {
+  id text [pk]
+  project_id text [not null]
+  name text [not null]
+  email text
+  token_hash text [unique, not null]
+  created_at integer [not null]
+  last_seen_at integer
+  indexes {
+    (project_id) [name: 'guest_reviewers_project_id_idx']
+  }
+  Note: 'client identity from a share link session (no account)'
+}
+
+Table pages {
+  id text [pk]
+  project_id text [not null]
+  parent_id text
+  path text [not null]
+  title text [not null, default: '']
+  purpose text [not null, default: '']
+  audience text [not null, default: '']
+  status text [not null, default: 'todo', note: 'enum: todo|in_progress|review|done']
+  sort_index integer [not null, default: 0]
+  created_at integer [not null]
+  updated_at integer [not null]
+  indexes {
+    (project_id, path) [unique, name: 'pages_v1_project_id_path_key']
+    (project_id, parent_id, sort_index) [name: 'pages_tree_idx']
+    (parent_id) [name: 'pages_parent_id_idx']
+  }
+  Note: 'sitemap node = content row = review target; path may be a pattern (/blog/:slug)'
+}
+
+Table content_blocks {
+  id text [pk]
+  page_id text [not null]
+  type text [not null, note: 'enum: heading|body|image|cta']
+  position integer [not null, default: 0]
+  content text [not null, default: '']
+  ai_generated integer [not null, default: 0, note: 'enum: 0|1']
+  created_at integer [not null]
+  updated_at integer [not null]
+  indexes {
+    (page_id, position) [name: 'content_blocks_page_idx']
+  }
+}
+
+Table comments {
+  id text [pk]
+  project_id text [not null]
+  page_id text
+  number integer [not null]
+  kind text [not null, default: 'feedback', note: 'enum: feedback|bug|text_edit|typo|question']
+  source text [not null, default: 'widget', note: 'enum: widget|share|dashboard|api|mcp|ai']
+  status text [not null, default: 'open', note: 'enum: open|in_progress|in_review|resolved|wont_fix']
+  priority text [not null, default: 'none', note: 'enum: none|low|medium|high|urgent']
+  title text
+  body text [not null]
+  body_lang text
+  author_user_id text
+  author_guest_id text
+  author_name text
+  author_verified integer [not null, default: 0, note: 'enum: 0|1']
+  assignee_user_id text
+  due_at integer
+  page_url text [not null]
+  page_path text [not null, default: '/']
+  element_selector text
+  element_xpath text
+  element_text_quote text
+  element_tag text
+  element_text text
+  element_html text
+  element_context text
+  element_attrs text
+  computed_style text
+  rel_x real
+  rel_y real
+  doc_x real
+  doc_y real
+  anchor_status text [not null, default: 'anchored', note: 'enum: anchored|orphaned|page']
+  viewport text [not null, default: 'desktop', note: 'enum: desktop|tablet|mobile']
+  viewport_w integer
+  viewport_h integer
+  device_pixel_ratio real
+  user_agent text
+  browser text
+  os text
+  language text
+  build_id text
+  suggestion_original text
+  suggestion_text text
+  content_block_id text
+  duplicate_of_id text
+  fixed_commit_sha text
+  fixed_pr_url text
+  fixed_deploy_url text
+  fixed_at integer
+  resolved_at integer
+  resolved_by_user_id text
+  created_at integer [not null]
+  updated_at integer [not null]
+  indexes {
+    (project_id, number) [unique, name: 'comments_v1_project_id_number_key']
+    (project_id, status, created_at) [name: 'comments_inbox_idx']
+    (page_id) [name: 'comments_page_id_idx']
+    (assignee_user_id, status) [name: 'comments_assignee_idx']
+    (duplicate_of_id) [name: 'comments_duplicate_of_idx']
+    (author_user_id) [name: 'comments_author_user_id_idx']
+    (author_guest_id) [name: 'comments_author_guest_id_idx']
+    (content_block_id) [name: 'comments_content_block_id_idx']
+    (resolved_by_user_id) [name: 'comments_resolved_by_user_id_idx']
+  }
+  Note: 'feedback item: multi-anchor pin, environment, text suggestion, agent fix loop'
+}
+
+Table comment_replies {
+  id text [pk]
+  comment_id text [not null]
+  author_user_id text
+  author_guest_id text
+  author_name text
+  body text [not null]
+  internal integer [not null, default: 0, note: 'enum: 0|1']
+  created_at integer [not null]
+  indexes {
+    (comment_id, created_at) [name: 'comment_replies_comment_idx']
+    (author_user_id) [name: 'comment_replies_author_user_id_idx']
+    (author_guest_id) [name: 'comment_replies_author_guest_id_idx']
+  }
+}
+
+Table attachments {
+  id text [pk]
+  project_id text [not null]
+  comment_id text
+  kind text [not null, note: 'enum: screenshot|console_log|network_log|file']
+  r2_key text [unique, not null]
+  content_type text [not null]
+  byte_size integer [not null, default: 0]
+  width integer
+  height integer
+  created_at integer [not null]
+  indexes {
+    (comment_id) [name: 'attachments_comment_id_idx']
+    (project_id) [name: 'attachments_project_id_idx']
+  }
+}
+
+Table project_origins {
+  id text [pk]
+  project_id text [not null]
+  origin text [not null]
+  base_path text [not null, default: '/']
+  environment text [not null, default: 'production', note: 'enum: production|staging|preview|local']
+  created_at integer [not null]
+  indexes {
+    (project_id, origin) [unique, name: 'project_origins_project_id_origin_key']
+  }
+}
+
+Table labels {
+  id text [pk]
+  project_id text [not null]
+  name text [not null]
+  color text [not null, default: 'gray', note: 'enum: gray|red|orange|yellow|green|blue|purple|pink']
+  created_at integer [not null]
+  indexes {
+    (project_id, name) [unique, name: 'labels_project_id_name_key']
+  }
+}
+
+Table comment_labels {
+  comment_id text [pk]
+  label_id text [pk]
+  indexes {
+    (label_id) [name: 'comment_labels_label_id_idx']
+  }
+}
+
+Table comment_translations {
+  comment_id text [pk]
+  lang text [pk]
+  body text [not null]
+  created_at integer [not null]
+}
+
+Table page_path_aliases {
+  id text [pk]
+  project_id text [not null]
+  page_id text [not null]
+  path text [not null]
+  created_at integer [not null]
+  indexes {
+    (project_id, path) [unique, name: 'page_path_aliases_project_id_path_key']
+    (page_id) [name: 'page_path_aliases_page_id_idx']
+  }
+}
+
+Table review_rounds {
+  id text [pk]
+  project_id text [not null]
+  name text [not null]
+  preview_url text
+  status text [not null, default: 'open', note: 'enum: open|closed']
+  created_by text
+  created_at integer [not null]
+  closed_at integer
+  indexes {
+    (project_id, created_at) [name: 'review_rounds_project_id_idx']
+    (created_by) [name: 'review_rounds_created_by_idx']
+  }
+}
+
+Table page_approvals {
+  id text [pk]
+  page_id text [not null]
+  review_round_id text
+  decision text [not null, note: 'enum: approved|changes_requested']
+  approver_user_id text
+  approver_guest_id text
+  approver_name text [not null]
+  note text [not null, default: '']
+  created_at integer [not null]
+  indexes {
+    (page_id, created_at) [name: 'page_approvals_page_id_idx']
+    (review_round_id) [name: 'page_approvals_review_round_id_idx']
+    (approver_user_id) [name: 'page_approvals_approver_user_id_idx']
+    (approver_guest_id) [name: 'page_approvals_approver_guest_id_idx']
+  }
+}
+
+Table activity_events {
+  id text [pk]
+  workspace_id text [not null]
+  project_id text
+  actor_type text [not null, note: 'enum: user|guest|api_key|agent|system']
+  actor_id text
+  actor_name text
+  type text [not null]
+  subject_type text [not null]
+  subject_id text [not null]
+  data text [not null, default: '{}']
+  created_at integer [not null]
+  indexes {
+    (project_id, created_at) [name: 'activity_events_project_idx']
+    (subject_type, subject_id) [name: 'activity_events_subject_idx']
+    (workspace_id) [name: 'activity_events_workspace_id_idx']
+  }
+  Note: 'append-only log written in the same batch as each change (outbox)'
+}
+
+Table webhook_endpoints {
+  id text [pk]
+  project_id text [not null]
+  url text [not null]
+  description text [not null, default: '']
+  secret text [not null]
+  event_types text [not null, default: '["*"]']
+  enabled integer [not null, default: 1, note: 'enum: 0|1']
+  failure_count integer [not null, default: 0]
+  created_by text
+  created_at integer [not null]
+  updated_at integer [not null]
+  indexes {
+    (project_id) [name: 'webhook_endpoints_project_id_idx']
+    (created_by) [name: 'webhook_endpoints_created_by_idx']
+  }
+}
+
+Table webhook_deliveries {
+  id text [pk]
+  endpoint_id text [not null]
+  event_id text [not null]
+  status text [not null, default: 'pending', note: 'enum: pending|succeeded|failed|dead']
+  attempt_count integer [not null, default: 0]
+  next_attempt_at integer
+  last_status_code integer
+  last_error text
+  created_at integer [not null]
+  updated_at integer [not null]
+  indexes {
+    (endpoint_id, event_id) [unique, name: 'webhook_deliveries_endpoint_id_event_id_key']
+    (status, next_attempt_at) [name: 'webhook_deliveries_due_idx']
+    (event_id) [name: 'webhook_deliveries_event_id_idx']
+  }
+  Note: 'one row per endpoint × event; retried by the cron trigger'
+}
+
+Table integrations {
+  id text [pk]
+  project_id text [not null]
+  provider text [not null, note: 'enum: github|linear|slack']
+  config text [not null, default: '{}']
+  secret_ciphertext text
+  enabled integer [not null, default: 1, note: 'enum: 0|1']
+  created_by text
+  created_at integer [not null]
+  updated_at integer [not null]
+  indexes {
+    (project_id, provider) [unique, name: 'integrations_project_id_provider_key']
+    (created_by) [name: 'integrations_created_by_idx']
+  }
+  Note: 'GitHub / Linear / Slack; secret_ciphertext is AES-GCM'
+}
+
+Table external_links {
+  id text [pk]
+  comment_id text [not null]
+  integration_id text
+  provider text [not null]
+  external_id text [not null]
+  url text [not null]
+  created_at integer [not null]
+  indexes {
+    (comment_id, provider) [unique, name: 'external_links_comment_id_provider_key']
+    (integration_id) [name: 'external_links_integration_id_idx']
+  }
+}
+
+Table ai_runs {
+  id text [pk]
+  workspace_id text [not null]
+  project_id text
+  kind text [not null, note: 'enum: sitemap|content|digest|triage|typo_check|translate|title']
+  provider text [not null]
+  model text [not null]
+  status text [not null, note: 'enum: succeeded|failed']
+  input_tokens integer
+  output_tokens integer
+  duration_ms integer [not null]
+  error text
+  actor_id text
+  created_at integer [not null]
+  indexes {
+    (workspace_id, created_at) [name: 'ai_runs_workspace_idx']
+    (project_id) [name: 'ai_runs_project_id_idx']
+  }
+  Note: 'every AI call with provider, model, tokens and errors'
+}
+
+Ref: sessions.user_id > users.id [delete: cascade]
+Ref: accounts.user_id > users.id [delete: cascade]
+Ref: workspace_members.workspace_id > workspaces.id [delete: cascade]
+Ref: workspace_members.user_id > users.id [delete: cascade]
+Ref: workspace_invitations.workspace_id > workspaces.id [delete: cascade]
+Ref: workspace_invitations.inviter_id > users.id [delete: set null]
+Ref: projects.workspace_id > workspaces.id [delete: cascade]
+Ref: api_keys.workspace_id > workspaces.id [delete: cascade]
+Ref: api_keys.project_id > projects.id [delete: cascade]
+Ref: api_keys.created_by > users.id [delete: set null]
+Ref: share_links.project_id > projects.id [delete: cascade]
+Ref: share_links.created_by > users.id [delete: set null]
+Ref: guest_reviewers.project_id > projects.id [delete: cascade]
+Ref: pages.project_id > projects.id [delete: cascade]
+Ref: pages.parent_id > pages.id [delete: set null]
+Ref: content_blocks.page_id > pages.id [delete: cascade]
+Ref: comments.project_id > projects.id [delete: cascade]
+Ref: comments.page_id > pages.id [delete: set null]
+Ref: comments.author_user_id > users.id [delete: set null]
+Ref: comments.author_guest_id > guest_reviewers.id [delete: set null]
+Ref: comments.assignee_user_id > users.id [delete: set null]
+Ref: comments.content_block_id > content_blocks.id [delete: set null]
+Ref: comments.duplicate_of_id > comments.id [delete: set null]
+Ref: comments.resolved_by_user_id > users.id [delete: set null]
+Ref: comment_replies.comment_id > comments.id [delete: cascade]
+Ref: comment_replies.author_user_id > users.id [delete: set null]
+Ref: comment_replies.author_guest_id > guest_reviewers.id [delete: set null]
+Ref: attachments.project_id > projects.id [delete: cascade]
+Ref: attachments.comment_id > comments.id [delete: cascade]
+Ref: project_origins.project_id > projects.id [delete: cascade]
+Ref: labels.project_id > projects.id [delete: cascade]
+Ref: comment_labels.comment_id > comments.id [delete: cascade]
+Ref: comment_labels.label_id > labels.id [delete: cascade]
+Ref: comment_translations.comment_id > comments.id [delete: cascade]
+Ref: page_path_aliases.project_id > projects.id [delete: cascade]
+Ref: page_path_aliases.page_id > pages.id [delete: cascade]
+Ref: review_rounds.project_id > projects.id [delete: cascade]
+Ref: review_rounds.created_by > users.id [delete: set null]
+Ref: page_approvals.page_id > pages.id [delete: cascade]
+Ref: page_approvals.review_round_id > review_rounds.id [delete: set null]
+Ref: page_approvals.approver_user_id > users.id [delete: set null]
+Ref: page_approvals.approver_guest_id > guest_reviewers.id [delete: set null]
+Ref: activity_events.workspace_id > workspaces.id [delete: cascade]
+Ref: activity_events.project_id > projects.id [delete: cascade]
+Ref: webhook_endpoints.project_id > projects.id [delete: cascade]
+Ref: webhook_endpoints.created_by > users.id [delete: set null]
+Ref: webhook_deliveries.endpoint_id > webhook_endpoints.id [delete: cascade]
+Ref: webhook_deliveries.event_id > activity_events.id [delete: cascade]
+Ref: integrations.project_id > projects.id [delete: cascade]
+Ref: integrations.created_by > users.id [delete: set null]
+Ref: external_links.comment_id > comments.id [delete: cascade]
+Ref: external_links.integration_id > integrations.id [delete: set null]
+Ref: ai_runs.workspace_id > workspaces.id [delete: cascade]
+Ref: ai_runs.project_id > projects.id [delete: cascade]
+
+TableGroup identity {
+  users
+  sessions
+  accounts
+  verifications
+}
+
+TableGroup tenancy {
+  workspaces
+  workspace_members
+  workspace_invitations
+  api_keys
+}
+
+TableGroup production {
+  projects
+  pages
+  content_blocks
+  project_origins
+  page_path_aliases
+}
+
+TableGroup review {
+  share_links
+  guest_reviewers
+  comments
+  comment_replies
+  attachments
+  labels
+  comment_labels
+  comment_translations
+  review_rounds
+  page_approvals
+}
+
+TableGroup platform {
+  activity_events
+  webhook_endpoints
+  webhook_deliveries
+  integrations
+  external_links
+  ai_runs
+}

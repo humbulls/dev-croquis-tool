@@ -1,0 +1,198 @@
+---
+title: Croquis data model (Cloudflare D1)
+---
+erDiagram
+    direction LR
+    users {
+        text id PK
+        text email UK "NOT NULL"
+    }
+    sessions {
+        text id PK
+        text token UK "NOT NULL"
+        text user_id FK "NOT NULL"
+    }
+    accounts {
+        text id PK
+        text user_id FK "NOT NULL"
+    }
+    verifications {
+        text id PK
+    }
+    workspaces {
+        text id PK
+        text slug UK "NOT NULL"
+    }
+    workspace_members {
+        text id PK
+        text workspace_id FK "NOT NULL"
+        text user_id FK "NOT NULL"
+    }
+    workspace_invitations {
+        text id PK
+        text workspace_id FK "NOT NULL"
+        text token_hash UK "NOT NULL"
+        text inviter_id FK
+    }
+    projects {
+        text id PK
+        text workspace_id FK "NOT NULL"
+        text ingest_key UK "NOT NULL"
+    }
+    api_keys {
+        text id PK
+        text workspace_id FK "NOT NULL"
+        text project_id FK
+        text key_hash UK "NOT NULL"
+    }
+    share_links {
+        text id PK
+        text project_id FK "NOT NULL"
+        text slug UK "NOT NULL"
+    }
+    guest_reviewers {
+        text id PK
+        text project_id FK "NOT NULL"
+        text token_hash UK "NOT NULL"
+    }
+    pages {
+        text id PK
+        text project_id FK "NOT NULL"
+        text parent_id FK
+    }
+    content_blocks {
+        text id PK
+        text page_id FK "NOT NULL"
+    }
+    comments {
+        text id PK
+        text project_id FK "NOT NULL"
+        text page_id FK
+        text author_user_id FK
+        text author_guest_id FK
+        text assignee_user_id FK
+        text content_block_id FK
+        text duplicate_of_id FK
+        text resolved_by_user_id FK
+    }
+    comment_replies {
+        text id PK
+        text comment_id FK "NOT NULL"
+        text author_user_id FK
+        text author_guest_id FK
+    }
+    attachments {
+        text id PK
+        text project_id FK "NOT NULL"
+        text comment_id FK
+        text r2_key UK "NOT NULL"
+    }
+    project_origins {
+        text id PK
+        text project_id FK "NOT NULL"
+    }
+    labels {
+        text id PK
+        text project_id FK "NOT NULL"
+    }
+    comment_translations {
+        text comment_id PK, FK
+        text lang PK
+    }
+    page_path_aliases {
+        text id PK
+        text project_id FK "NOT NULL"
+        text page_id FK "NOT NULL"
+    }
+    review_rounds {
+        text id PK
+        text project_id FK "NOT NULL"
+    }
+    page_approvals {
+        text id PK
+        text page_id FK "NOT NULL"
+        text review_round_id FK
+        text approver_user_id FK
+        text approver_guest_id FK
+    }
+    activity_events {
+        text id PK
+        text workspace_id FK "NOT NULL"
+        text project_id FK
+    }
+    webhook_endpoints {
+        text id PK
+        text project_id FK "NOT NULL"
+    }
+    webhook_deliveries {
+        text id PK
+        text endpoint_id FK "NOT NULL"
+        text event_id FK "NOT NULL"
+    }
+    integrations {
+        text id PK
+        text project_id FK "NOT NULL"
+    }
+    external_links {
+        text id PK
+        text comment_id FK "NOT NULL"
+        text integration_id FK
+    }
+    ai_runs {
+        text id PK
+        text workspace_id FK "NOT NULL"
+        text project_id FK
+    }
+    users ||..o{ sessions : "user_id"
+    users ||..o{ accounts : "user_id"
+    workspaces ||..o{ workspace_members : "workspace_id"
+    users ||..o{ workspace_members : "user_id"
+    workspaces ||..o{ workspace_invitations : "workspace_id"
+    users |o..o{ workspace_invitations : "inviter_id"
+    workspaces ||..o{ projects : "workspace_id"
+    workspaces ||..o{ api_keys : "workspace_id"
+    projects |o..o{ api_keys : "project_id"
+    users |o..o{ api_keys : "created_by"
+    projects ||..o{ share_links : "project_id"
+    users |o..o{ share_links : "created_by"
+    projects ||..o{ guest_reviewers : "project_id"
+    projects ||..o{ pages : "project_id"
+    pages |o..o{ pages : "parent_id"
+    pages ||..o{ content_blocks : "page_id"
+    projects ||..o{ comments : "project_id"
+    pages |o..o{ comments : "page_id"
+    users |o..o{ comments : "author_user_id"
+    guest_reviewers |o..o{ comments : "author_guest_id"
+    users |o..o{ comments : "assignee_user_id"
+    content_blocks |o..o{ comments : "content_block_id"
+    comments |o..o{ comments : "duplicate_of_id"
+    users |o..o{ comments : "resolved_by_user_id"
+    comments ||..o{ comment_replies : "comment_id"
+    users |o..o{ comment_replies : "author_user_id"
+    guest_reviewers |o..o{ comment_replies : "author_guest_id"
+    projects ||..o{ attachments : "project_id"
+    comments |o..o{ attachments : "comment_id"
+    projects ||..o{ project_origins : "project_id"
+    projects ||..o{ labels : "project_id"
+    comments ||--o{ comment_translations : "comment_id"
+    projects ||..o{ page_path_aliases : "project_id"
+    pages ||..o{ page_path_aliases : "page_id"
+    projects ||..o{ review_rounds : "project_id"
+    users |o..o{ review_rounds : "created_by"
+    pages ||..o{ page_approvals : "page_id"
+    review_rounds |o..o{ page_approvals : "review_round_id"
+    users |o..o{ page_approvals : "approver_user_id"
+    guest_reviewers |o..o{ page_approvals : "approver_guest_id"
+    workspaces ||..o{ activity_events : "workspace_id"
+    projects |o..o{ activity_events : "project_id"
+    projects ||..o{ webhook_endpoints : "project_id"
+    users |o..o{ webhook_endpoints : "created_by"
+    webhook_endpoints ||..o{ webhook_deliveries : "endpoint_id"
+    activity_events ||..o{ webhook_deliveries : "event_id"
+    projects ||..o{ integrations : "project_id"
+    users |o..o{ integrations : "created_by"
+    comments ||..o{ external_links : "comment_id"
+    integrations |o..o{ external_links : "integration_id"
+    workspaces ||..o{ ai_runs : "workspace_id"
+    projects |o..o{ ai_runs : "project_id"
+    labels }o..o{ comments : "via comment_labels"

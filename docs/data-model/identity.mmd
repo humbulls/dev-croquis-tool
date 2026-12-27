@@ -1,0 +1,48 @@
+---
+title: Croquis data model (Cloudflare D1)
+---
+erDiagram
+    users {
+        text id PK
+        text name "NOT NULL"
+        text email UK "NOT NULL"
+        integer email_verified "NOT NULL"
+        text image
+        date created_at "NOT NULL"
+        date updated_at "NOT NULL"
+    }
+    sessions {
+        text id PK
+        date expires_at "NOT NULL"
+        text token UK "NOT NULL"
+        date created_at "NOT NULL"
+        date updated_at "NOT NULL"
+        text ip_address
+        text user_agent
+        text user_id FK "NOT NULL"
+    }
+    accounts {
+        text id PK
+        text account_id "NOT NULL"
+        text provider_id "NOT NULL"
+        text user_id FK "NOT NULL"
+        text access_token
+        text refresh_token
+        text id_token
+        date access_token_expires_at
+        date refresh_token_expires_at
+        text scope
+        text password
+        date created_at "NOT NULL"
+        date updated_at "NOT NULL"
+    }
+    verifications {
+        text id PK
+        text identifier "NOT NULL"
+        text value "NOT NULL"
+        date expires_at "NOT NULL"
+        date created_at "NOT NULL"
+        date updated_at "NOT NULL"
+    }
+    users ||..o{ sessions : "user_id"
+    users ||..o{ accounts : "user_id"

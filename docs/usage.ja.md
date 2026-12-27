@@ -2,8 +2,10 @@
 
 Croquis（クロッキー）は、**サイトマップ → コンテンツ → レビュー**を「ページ」単位で統合する、セルフホスト型の Web 制作プラットフォームです。Cloudflare（Workers + D1 + R2）上で動き、MCP サーバー経由で Claude Code から全操作できます。
 
-- 対象リポジトリ: https://github.com/humbulls/croquis
+- 対象リポジトリ: https://github.com/humbulls/dev-croquis-tool
 - English: [README.md](../README.md)
+
+> **この文書は v0 の手順です。** v1 では起動・設置・デプロイの方法が変わりました。[README](../README.ja.md)、[セルフホスト](self-hosting.md)、[ウィジェット](widget.md)、[MCP](mcp.md) を見てください。
 
 ---
 
@@ -12,7 +14,7 @@ Croquis（クロッキー）は、**サイトマップ → コンテンツ → �
 前提: Node.js 22 以上 / pnpm 10 以上。
 
 ```bash
-git clone https://github.com/humbulls/croquis && cd croquis
+git clone https://github.com/humbulls/dev-croquis-tool && cd dev-croquis-tool
 pnpm install
 pnpm build                      # デザイントークン生成 → 全パッケージビルド
 

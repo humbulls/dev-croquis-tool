@@ -1,0 +1,153 @@
+---
+title: Croquis data model (Cloudflare D1)
+---
+erDiagram
+    share_links {
+        text id PK
+        text project_id FK "NOT NULL"
+        text slug UK "NOT NULL"
+        text label "NOT NULL; default ''"
+        text password_hash
+        integer allow_comments "enum: 0|1; NOT NULL; default 1"
+        integer allow_approvals "enum: 0|1; NOT NULL; default 1"
+        integer expires_at
+        integer revoked_at
+        text created_by FK
+        integer last_viewed_at
+        integer created_at "NOT NULL"
+    }
+    guest_reviewers {
+        text id PK
+        text project_id FK "NOT NULL"
+        text name "NOT NULL"
+        text email
+        text token_hash UK "NOT NULL"
+        integer created_at "NOT NULL"
+        integer last_seen_at
+    }
+    comments {
+        text id PK
+        text project_id FK "NOT NULL"
+        text page_id FK
+        integer number "NOT NULL"
+        text kind "enum: feedback|bug|text_edit|typo|question; NOT NULL; default 'feedback'"
+        text source "enum: widget|share|dashboard|api|mcp|ai; NOT NULL; default 'widget'"
+        text status "enum: open|in_progress|in_review|resolved|wont_fix; NOT NULL; default 'open'"
+        text priority "enum: none|low|medium|high|urgent; NOT NULL; default 'none'"
+        text title
+        text body "NOT NULL"
+        text body_lang
+        text author_user_id FK
+        text author_guest_id FK
+        text author_name
+        integer author_verified "enum: 0|1; NOT NULL; default 0"
+        text assignee_user_id FK
+        integer due_at
+        text page_url "NOT NULL"
+        text page_path "NOT NULL; default '/'"
+        text element_selector
+        text element_xpath
+        text element_text_quote
+        text element_tag
+        text element_text
+        text element_html
+        text element_context
+        text element_attrs
+        text computed_style
+        real rel_x
+        real rel_y
+        real doc_x
+        real doc_y
+        text anchor_status "enum: anchored|orphaned|page; NOT NULL; default 'anchored'"
+        text viewport "enum: desktop|tablet|mobile; NOT NULL; default 'desktop'"
+        integer viewport_w
+        integer viewport_h
+        real device_pixel_ratio
+        text user_agent
+        text browser
+        text os
+        text language
+        text build_id
+        text suggestion_original
+        text suggestion_text
+        text content_block_id FK
+        text duplicate_of_id FK
+        text fixed_commit_sha
+        text fixed_pr_url
+        text fixed_deploy_url
+        integer fixed_at
+        integer resolved_at
+        text resolved_by_user_id FK
+        integer created_at "NOT NULL"
+        integer updated_at "NOT NULL"
+    }
+    comment_replies {
+        text id PK
+        text comment_id FK "NOT NULL"
+        text author_user_id FK
+        text author_guest_id FK
+        text author_name
+        text body "NOT NULL"
+        integer internal "enum: 0|1; NOT NULL; default 0"
+        integer created_at "NOT NULL"
+    }
+    attachments {
+        text id PK
+        text project_id FK "NOT NULL"
+        text comment_id FK
+        text kind "enum: screenshot|console_log|network_log|file; NOT NULL"
+        text r2_key UK "NOT NULL"
+        text content_type "NOT NULL"
+        integer byte_size "NOT NULL; default 0"
+        integer width
+        integer height
+        integer created_at "NOT NULL"
+    }
+    labels {
+        text id PK
+        text project_id FK "NOT NULL"
+        text name "NOT NULL"
+        text color "enum: gray|red|orange|yellow|green|blue|purple|pink; NOT NULL; default 'gray'"
+        integer created_at "NOT NULL"
+    }
+    comment_labels {
+        text comment_id PK, FK
+        text label_id PK, FK
+    }
+    comment_translations {
+        text comment_id PK, FK
+        text lang PK
+        text body "NOT NULL"
+        integer created_at "NOT NULL"
+    }
+    review_rounds {
+        text id PK
+        text project_id FK "NOT NULL"
+        text name "NOT NULL"
+        text preview_url
+        text status "enum: open|closed; NOT NULL; default 'open'"
+        text created_by FK
+        integer created_at "NOT NULL"
+        integer closed_at
+    }
+    page_approvals {
+        text id PK
+        text page_id FK "NOT NULL"
+        text review_round_id FK
+        text decision "enum: approved|changes_requested; NOT NULL"
+        text approver_user_id FK
+        text approver_guest_id FK
+        text approver_name "NOT NULL"
+        text note "NOT NULL; default ''"
+        integer created_at "NOT NULL"
+    }
+    guest_reviewers |o..o{ comments : "author_guest_id"
+    comments |o..o{ comments : "duplicate_of_id"
+    comments ||..o{ comment_replies : "comment_id"
+    guest_reviewers |o..o{ comment_replies : "author_guest_id"
+    comments |o..o{ attachments : "comment_id"
+    comments ||--o{ comment_labels : "comment_id"
+    labels ||--o{ comment_labels : "label_id"
+    comments ||--o{ comment_translations : "comment_id"
+    review_rounds |o..o{ page_approvals : "review_round_id"
+    guest_reviewers |o..o{ page_approvals : "approver_guest_id"

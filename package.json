@@ -14,15 +14,39 @@
     "build": "pnpm --filter @croquis/tokens build && pnpm -r --workspace-concurrency=1 build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "lint": "pnpm -r lint",
+    "lint": "biome check .",
     "check:tokens": "node scripts/check-hardcoded-css.mjs",
     "dev:api": "pnpm --filter @croquis/api dev",
-    "dev:dashboard": "pnpm --filter @croquis/dashboard dev"
+    "dev:dashboard": "pnpm --filter @croquis/dashboard dev",
+    "format": "biome check --write .",
+    "e2e": "playwright test",
+    "e2e:screenshots": "UPDATE_SCREENSHOTS=1 playwright test",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy"
   },
   "devDependencies": {
-    "typescript": "^5.8.3"
+    "@biomejs/biome": "2.5.14",
+    "@playwright/test": "^1.58.2",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.140.0"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "workerd"]
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd",
+      "better-sqlite3"
+    ]
+  },
+  "cloudflare": {
+    "bindings": {
+      "AUTH_SECRET": {
+        "description": "Signs sessions and review-link tokens. Generate a random value with `openssl rand -hex 32`."
+      },
+      "ADMIN_TOKEN": {
+        "description": "Your operator password for this instance: you enter it once at `/setup` to create the owner account. Use a long random value."
+      },
+      "SIGNUP_MODE": {
+        "description": "`invite` (default): only invited people can join. `open`: anyone can sign up."
+      }
+    }
   }
 }
