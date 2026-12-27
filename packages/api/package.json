@@ -20,7 +20,7 @@
     "@croquis/client": "workspace:*",
     "@croquis/mcp": "workspace:*",
     "@croquis/shared": "workspace:*",
-    "@hono/zod-openapi": "^1.6.3",
+    "@hono/zod-openapi": "^1.6.5",
     "@scalar/hono-api-reference": "^0.12.6",
     "better-auth": "^1.7.6",
     "hono": "^4.13.9",
