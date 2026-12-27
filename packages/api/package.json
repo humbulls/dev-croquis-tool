@@ -33,7 +33,7 @@
     "@types/better-sqlite3": "^9.6.0",
     "better-sqlite3": "^13.0.3",
     "vitest": "^4.1.11",
-    "wrangler": "^4.140.0"
+    "wrangler": "^4.177.0"
   },
   "repository": {
     "type": "git",
