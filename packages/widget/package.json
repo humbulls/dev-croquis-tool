@@ -16,7 +16,7 @@
     "@croquis/shared": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.13.0",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.0",
     "jsdom": "^26.0.0",
     "vitest": "^4.1.11"
